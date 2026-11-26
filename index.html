@@ -6,7 +6,7 @@
     <title>NEO PLAYERS - P2P Multiplayer 2D</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- PeerJS CDN para WebRTC P2P sin servidor local -->
+    <!-- PeerJS CDN para WebRTC P2P -->
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -25,24 +25,31 @@
         
         /* Glassmorphism & Neon Borders */
         .glass-panel {
-            background: rgba(10, 12, 22, 0.75);
+            background: rgba(10, 12, 22, 0.82);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 243, 255, 0.15);
+            border: 1px solid rgba(0, 243, 255, 0.2);
         }
         .neon-border-cyan {
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.25), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.25), inset 0 0 15px rgba(0, 243, 255, 0.1);
             border: 1px solid rgba(0, 243, 255, 0.6);
         }
         .neon-border-purple {
-            box-shadow: 0 0 20px rgba(176, 38, 255, 0.25), inset 0 0 15px rgba(176, 38, 255, 0.1);
+            box-shadow: 0 0 25px rgba(176, 38, 255, 0.25), inset 0 0 15px rgba(176, 38, 255, 0.1);
             border: 1px solid rgba(176, 38, 255, 0.6);
+        }
+        .neon-border-gold {
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.15);
+            border: 1px solid rgba(255, 215, 0, 0.7);
         }
         .neon-text-cyan {
             text-shadow: 0 0 10px #00f3ff, 0 0 25px rgba(0, 243, 255, 0.6);
         }
         .neon-text-purple {
             text-shadow: 0 0 10px #b026ff, 0 0 25px rgba(176, 38, 255, 0.6);
+        }
+        .neon-text-gold {
+            text-shadow: 0 0 10px #ffd700, 0 0 25px rgba(255, 215, 0, 0.6);
         }
 
         /* Input Custom Styling */
@@ -55,13 +62,13 @@
         }
 
         /* Custom Scrollbar */
-        #chat-messages::-webkit-scrollbar {
+        #chat-messages::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
             width: 4px;
         }
-        #chat-messages::-webkit-scrollbar-track {
+        #chat-messages::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track {
             background: rgba(0, 0, 0, 0.3);
         }
-        #chat-messages::-webkit-scrollbar-thumb {
+        #chat-messages::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
             background: #00f3ff;
             border-radius: 2px;
         }
@@ -73,6 +80,23 @@
             height: 100vh;
             background: radial-gradient(circle at center, #0b0d19 0%, #030305 100%);
         }
+
+        /* Shutter Curtain Overlay */
+        .shutter-curtain {
+            position: fixed;
+            left: 0;
+            width: 100%;
+            height: 50vh;
+            background: #000000;
+            z-index: 100;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+            pointer-events: none;
+        }
+        #shutterTop { top: 0; transform: translateY(-100%); }
+        #shutterBottom { bottom: 0; transform: translateY(100%); }
+        
+        .shutter-active #shutterTop { transform: translateY(0%); }
+        .shutter-active #shutterBottom { transform: translateY(0%); }
     </style>
 </head>
 <body class="w-screen h-screen relative bg-black">
@@ -80,89 +104,185 @@
     <!-- CANVAS DE JUEGO -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- LOBBY DE ENTRADA ORGANIZADO -->
-    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+    <!-- SHUTTER CURTAINS DE CONTEO/INICIO -->
+    <div id="shutterTop" class="shutter-curtain border-b-2 border-cyan-400"></div>
+    <div id="shutterBottom" class="shutter-curtain border-t-2 border-cyan-400"></div>
+
+    <!-- CONTEO DE 5 SEGUNDOS -->
+    <div id="countdownOverlay" class="hidden fixed inset-0 z-[110] flex flex-col items-center justify-center pointer-events-none">
+        <h1 id="countdownText" class="text-9xl font-black text-cyan-400 font-orbitron neon-text-cyan animate-pulse">5</h1>
+        <p id="countdownSub" class="text-xl text-purple-300 font-orbitron tracking-widest mt-4">PREPARADOS...</p>
+    </div>
+
+    <!-- 1. PANTALLA DE TITULO / LOGIN -->
+    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md overflow-y-auto">
         <div class="max-w-2xl w-full glass-panel p-6 sm:p-8 rounded-3xl neon-border-cyan flex flex-col gap-6 relative shadow-2xl my-auto">
             
-            <!-- Cabecera Neo Players -->
             <div class="text-center">
                 <h1 class="text-4xl sm:text-5xl font-black text-cyan-400 tracking-wider neon-text-cyan">NEO PLAYERS</h1>
-                <p class="text-xs text-purple-400 mt-1 uppercase tracking-widest font-semibold">WebRTC 2D Physics Multiplayer Hub</p>
+                <p class="text-xs text-purple-400 mt-1 uppercase tracking-widest font-semibold">Plataforma P2P WebRTC 2D Multiplayer</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- PANEL IZQUIERDO: Configuración de Perfil -->
-                <div class="bg-black/40 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
+                <!-- Perfil -->
+                <div class="bg-black/50 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
                     <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-widest flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span> 1. Perfil del Jugador
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Perfil de Jugador
                     </h3>
 
-                    <!-- Nombre -->
                     <div>
                         <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-1">Nombre de Usuario</label>
                         <input type="text" id="usernameInput" maxlength="15" placeholder="Tu_Nombre" 
-                            class="w-full bg-[#050711] border border-cyan-500/40 rounded-xl px-4 py-2.5 text-cyan-200 focus:outline-none focus:border-cyan-400 font-orbitron text-sm transition-all">
-                        <p class="text-[10px] text-gray-500 mt-1">* Sin espacios (conversión a _)</p>
+                            class="w-full bg-[#050711] border border-cyan-500/40 rounded-xl px-4 py-2.5 text-cyan-200 focus:outline-none focus:border-cyan-400 font-orbitron text-sm">
+                        <p class="text-[10px] text-gray-500 mt-1">* Sin espacios (auto convertidos a _)</p>
                     </div>
 
-                    <!-- Selector de Color Personalizado -->
                     <div>
-                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-2">Color Personalizado del Cubo</label>
+                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-2">Color del Cubo</label>
                         <div class="flex items-center gap-3 bg-[#050711] p-2.5 rounded-xl border border-cyan-500/40">
                             <input type="color" id="customColorInput" value="#00f3ff" class="w-12 h-10 rounded-lg bg-transparent border-0 cursor-pointer shadow-md">
                             <div class="flex flex-col">
                                 <span id="colorHexDisplay" class="font-mono text-xs text-cyan-300 font-bold">#00F3FF</span>
-                                <span class="text-[10px] text-gray-500">Selecciona tu tono neón</span>
+                                <span class="text-[10px] text-gray-500">Tono Neón</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- PANEL DERECHO: Selección de Modo de Conexión -->
-                <div class="bg-black/40 p-5 rounded-2xl border border-gray-800 flex flex-col gap-4">
+                <!-- Salas -->
+                <div class="bg-black/50 p-5 rounded-2xl border border-gray-800 flex flex-col gap-4">
                     <h3 class="text-xs font-bold text-purple-300 uppercase tracking-widest flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-purple-400"></span> 2. Salón & Servidores
+                        <span class="w-2 h-2 rounded-full bg-purple-400"></span> Conexión & Salas
                     </h3>
 
-                    <!-- Opción 1: Global -->
                     <button id="joinGlobalBtn" class="w-full bg-cyan-500/10 border border-cyan-400 hover:bg-cyan-500/30 text-cyan-300 py-3 px-4 rounded-xl font-orbitron font-bold text-xs tracking-wider transition-all flex items-center justify-between shadow-lg">
-                        <span>ENTRAR A SERVER GLOBAL</span>
-                        <span class="text-[10px] bg-cyan-400/20 px-2 py-0.5 rounded text-cyan-200">Público</span>
+                        <span>SERVER GLOBAL</span>
+                        <span class="text-[10px] bg-cyan-400/20 px-2 py-0.5 rounded text-cyan-200 font-mono">GLOBAL</span>
                     </button>
 
                     <div class="relative flex py-0.5 items-center">
                         <div class="flex-grow border-t border-gray-800"></div>
-                        <span class="flex-shrink mx-2 text-[10px] text-gray-500 uppercase font-semibold">O Crear/Unirse</span>
+                        <span class="flex-shrink mx-2 text-[10px] text-gray-500 uppercase font-semibold">Salas de 3 Dígitos</span>
                         <div class="flex-grow border-t border-gray-800"></div>
                     </div>
 
-                    <!-- Opción 2 y 3: Crear / Unirse -->
                     <div class="flex flex-col gap-2">
-                        <input type="text" id="roomInput" placeholder="Código de sala personal..." 
-                            class="w-full bg-[#050711] border border-gray-700 rounded-xl px-3.5 py-2 text-gray-200 text-xs focus:outline-none focus:border-purple-400 font-mono">
+                        <input type="text" id="roomInput" maxlength="3" placeholder="Código (ej. A7X)" 
+                            class="w-full bg-[#050711] border border-gray-700 rounded-xl px-3.5 py-2 text-center text-cyan-300 tracking-widest text-base font-orbitron uppercase focus:outline-none focus:border-purple-400">
                         
                         <div class="grid grid-cols-2 gap-2">
-                            <button id="createRoomBtn" class="bg-purple-600/20 border border-purple-500 hover:bg-purple-600/40 text-purple-200 py-2 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
-                                Crear / Ir
+                            <button id="createRoomBtn" class="bg-purple-600/20 border border-purple-500 hover:bg-purple-600/40 text-purple-200 py-2.5 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
+                                Crear Sala (3 Digits)
                             </button>
-                            <button id="joinPrivateBtn" class="bg-gray-800/40 border border-gray-600 hover:bg-gray-700/40 text-gray-200 py-2 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
-                                Unirse a ID
+                            <button id="joinPrivateBtn" class="bg-gray-800/40 border border-gray-600 hover:bg-gray-700/40 text-gray-200 py-2.5 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
+                                Unirse con Código
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Estado -->
             <div id="statusMessage" class="text-center text-xs text-cyan-400 min-h-[16px] font-mono"></div>
         </div>
     </div>
 
-    <!-- MENÚ DE ESCAPE (MODAL DE PAUSA) -->
+    <!-- 2. PRE-LOBBY / WAITING ROOM (ANTES DE INICIAR) -->
+    <div id="waitingRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-3xl w-full glass-panel p-6 rounded-3xl neon-border-purple flex flex-col gap-6 relative shadow-2xl my-auto">
+            
+            <!-- Room Info Header -->
+            <div class="flex flex-wrap items-center justify-between border-b border-gray-800 pb-4 gap-4">
+                <div>
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Código de Sala</span>
+                    <div class="flex items-center gap-3 mt-1">
+                        <h2 id="lobbyRoomCode" class="text-3xl font-black text-purple-400 font-orbitron neon-text-purple tracking-widest">---</h2>
+                        <button id="copyLobbyCodeBtn" class="bg-purple-950/80 hover:bg-purple-800 border border-purple-500/40 text-purple-200 text-xs px-3 py-1.5 rounded-lg transition-colors font-orbitron">
+                            Copiar Código
+                        </button>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <span id="hostStatusBadge" class="bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold">
+                        Esperando Host...
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Connected Players List -->
+                <div class="bg-black/50 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
+                    <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-widest flex items-center justify-between">
+                        <span>Jugadores Conectados</span>
+                        <span id="lobbyPlayerCount" class="text-purple-400 font-mono">1/8</span>
+                    </h3>
+                    <div id="lobbyPlayerList" class="custom-scroll h-48 overflow-y-auto flex flex-col gap-2 pr-1">
+                        <!-- Dynamic list items -->
+                    </div>
+                </div>
+
+                <!-- Game Mode Selection (Admin Only / Viewable by all) -->
+                <div class="bg-black/50 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
+                    <h3 class="text-xs font-bold text-purple-300 uppercase tracking-widest">
+                        Modo de Juego Seleccionado
+                    </h3>
+
+                    <div id="modeSelectionContainer" class="flex flex-col gap-2">
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-950/20 flex items-center gap-3 transition-all hover:bg-cyan-900/30">
+                            <input type="radio" name="gameMode" value="playground" checked class="accent-cyan-400">
+                            <div>
+                                <p class="text-xs font-orbitron font-bold text-cyan-300">1. Playground Vacío</p>
+                                <p class="text-[10px] text-gray-400">Mapa plano sin riesgos para practicar y chatear.</p>
+                            </div>
+                        </label>
+
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-purple-900/20">
+                            <input type="radio" name="gameMode" value="race_classic" class="accent-purple-400">
+                            <div>
+                                <p class="text-xs font-orbitron font-bold text-purple-300">2. Carrera Clásica</p>
+                                <p class="text-[10px] text-gray-400">Obstáculos, nitro por velocidad recta y checkpoints.</p>
+                            </div>
+                        </label>
+
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-red-900/20">
+                            <input type="radio" name="gameMode" value="race_mortal" class="accent-red-400">
+                            <div>
+                                <p class="text-xs font-orbitron font-bold text-red-400">3. Carrera Mortal</p>
+                                <p class="text-[10px] text-gray-400">Sin checkpoints ni reaparición. Modo espectador al morir.</p>
+                            </div>
+                        </label>
+
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-amber-900/20">
+                            <input type="radio" name="gameMode" value="race_endless" class="accent-amber-400">
+                            <div>
+                                <p class="text-xs font-orbitron font-bold text-amber-400">4. Carrera Mortal ENDLESS</p>
+                                <p class="text-[10px] text-gray-400">Pista infinita procedimental. Sobrevive más tiempo.</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Action -->
+            <div class="flex items-center justify-between border-t border-gray-800 pt-4">
+                <button id="leaveLobbyBtn" class="bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl font-orbitron text-xs">
+                    Salir de la Sala
+                </button>
+                
+                <button id="startMatchBtn" class="hidden bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-2.5 rounded-xl font-orbitron font-black text-sm tracking-widest shadow-lg shadow-cyan-500/30 transition-all">
+                    ¡INICIAR PARTIDA!
+                </button>
+                <div id="clientWaitingNotice" class="text-xs text-purple-400 font-orbitron italic animate-pulse">
+                    Esperando a que el host inicie...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MENÚ DE PAUSA (ESC) CON SPRING PHYSICS MOTION -->
     <div id="escapeMenu" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="max-w-xs w-full glass-panel p-6 rounded-2xl neon-border-purple flex flex-col gap-4 text-center shadow-2xl">
+        <div id="pauseModalBox" class="max-w-xs w-full glass-panel p-6 rounded-2xl neon-border-purple flex flex-col gap-4 text-center shadow-2xl origin-center">
             <h2 class="text-xl font-black text-purple-400 neon-text-purple tracking-widest">MENÚ DE PAUSA</h2>
-            <p class="text-[11px] text-gray-400">Elige una acción para continuar</p>
+            <p class="text-[11px] text-gray-400">Elige una opción para continuar</p>
 
             <div class="flex flex-col gap-3 mt-2">
                 <button id="resumeGameBtn" class="w-full bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-200 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
@@ -178,6 +298,29 @@
         </div>
     </div>
 
+    <!-- 4. MODAL POST-PARTIDA (GANADORES Y PODIO) -->
+    <div id="matchResultsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+        <div class="max-w-md w-full glass-panel p-6 rounded-3xl neon-border-gold flex flex-col gap-5 text-center shadow-2xl">
+            <h2 class="text-3xl font-black text-yellow-400 neon-text-gold tracking-widest">RESULTADOS</h2>
+            
+            <!-- Podium list -->
+            <div id="podiumList" class="flex flex-col gap-3 my-2">
+                <!-- Generated podium elements -->
+            </div>
+
+            <!-- Admin Options -->
+            <div id="adminResultsControls" class="hidden flex flex-col gap-2 mt-2">
+                <button id="repeatMatchBtn" class="w-full bg-cyan-500 border border-cyan-300 text-black py-2.5 rounded-xl font-orbitron font-bold text-xs tracking-wider hover:bg-cyan-400">
+                    Repetir Mismo Modo
+                </button>
+                <button id="changeModeBtn" class="w-full bg-purple-600/30 border border-purple-400 text-purple-200 py-2.5 rounded-xl font-orbitron font-bold text-xs tracking-wider hover:bg-purple-600/50">
+                    Volver a Selección de Modo
+                </button>
+            </div>
+            <p id="clientResultsNotice" class="text-xs text-gray-400 font-orbitron italic">Esperando decisión del host...</p>
+        </div>
+    </div>
+
     <!-- UI DEL JUEGO IN-GAME (OVERLAYS) -->
     <div id="gameUI" class="hidden pointer-events-none fixed inset-0 z-40 p-4 flex flex-col justify-between">
         
@@ -186,18 +329,29 @@
             <div class="pointer-events-auto glass-panel px-4 py-2 rounded-2xl border border-cyan-500/30 flex items-center gap-3 shadow-lg">
                 <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
                 <div>
-                    <p class="text-[9px] text-gray-400 uppercase tracking-widest font-bold">Sala Neo Players</p>
-                    <p id="currentRoomDisplay" class="text-xs font-mono text-cyan-300 font-bold">...</p>
+                    <p id="modeBadge" class="text-[9px] text-purple-400 uppercase tracking-widest font-bold">MODO: PLAYGROUND</p>
+                    <p id="currentRoomDisplay" class="text-xs font-mono text-cyan-300 font-bold">---</p>
                 </div>
-                <button id="copyRoomBtn" class="ml-2 text-xs bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-cyan-200 px-2.5 py-1 rounded-lg transition-colors font-orbitron text-[10px]">
-                    Copiar ID
-                </button>
             </div>
 
-            <!-- Selector de Color In-Game Personalizado -->
-            <div class="pointer-events-auto flex items-center gap-2 glass-panel p-2 rounded-2xl border border-cyan-500/30">
-                <span class="text-xs text-cyan-300 font-bold px-1 hidden sm:inline font-orbitron text-[11px]">COLOR:</span>
-                <input type="color" id="ingameColorPicker" value="#00f3ff" class="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer shadow-sm">
+            <!-- Speedometer / Nitro Indicator -->
+            <div id="nitroBarContainer" class="hidden pointer-events-auto glass-panel px-4 py-2 rounded-2xl border border-yellow-500/30 flex flex-col items-center">
+                <span class="text-[9px] text-yellow-400 font-orbitron font-bold tracking-widest">VELOCIDAD NITRO</span>
+                <div class="w-32 bg-gray-900 rounded-full h-2 mt-1 border border-yellow-500/30 overflow-hidden">
+                    <div id="nitroBarFill" class="bg-gradient-to-r from-yellow-500 to-red-500 h-full w-0 transition-all duration-75"></div>
+                </div>
+            </div>
+
+            <!-- Spectator Notice & Ingame Color Picker -->
+            <div class="flex items-center gap-3">
+                <div id="spectatorBar" class="hidden pointer-events-auto bg-red-950/80 border border-red-500/50 px-3 py-1.5 rounded-xl text-red-300 text-xs font-orbitron flex items-center gap-2">
+                    <span class="animate-ping w-2 h-2 rounded-full bg-red-400"></span>
+                    <span>ESPECTANDO: <b id="spectatingTargetName" class="text-white">---</b></span>
+                </div>
+
+                <div class="pointer-events-auto flex items-center gap-2 glass-panel p-2 rounded-2xl border border-cyan-500/30">
+                    <input type="color" id="ingameColorPicker" value="#00f3ff" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
+                </div>
             </div>
         </div>
 
@@ -206,61 +360,66 @@
             <!-- Chat Overlay -->
             <div class="pointer-events-auto w-full max-w-sm glass-panel rounded-2xl border border-cyan-500/30 p-3 flex flex-col gap-2 shadow-2xl">
                 <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex justify-between font-orbitron">
-                    <span>Chat Neo en Vivo</span>
+                    <span>Chat Neo</span>
                     <span id="playerCountDisplay" class="text-purple-300">1 Jugador</span>
                 </div>
-                <div id="chat-messages" class="h-32 overflow-y-auto flex flex-col gap-1.5 text-xs pr-1 font-sans">
-                    <div class="text-gray-500 italic text-[11px]">¡Bienvenido a Neo Players! Presiona <kbd class="px-1 border border-gray-600 rounded bg-black/40 text-cyan-300">ESC</kbd> para pausar.</div>
+                <div id="chat-messages" class="h-28 overflow-y-auto flex flex-col gap-1.5 text-xs pr-1 font-sans">
+                    <div class="text-gray-500 italic text-[11px]">¡Bienvenido a Neo Players! Usa <kbd class="px-1 border border-gray-600 rounded bg-black/40 text-cyan-300">ESC</kbd> para menú de pausa.</div>
                 </div>
                 <form id="chatForm" class="flex gap-2 mt-1">
                     <input type="text" id="chatInput" maxlength="60" autocomplete="off" placeholder="Escribe tu mensaje..." 
-                        class="flex-1 bg-black/60 border border-gray-700 focus:border-cyan-400 text-xs rounded-lg px-3 py-2 text-white outline-none">
-                    <button type="submit" class="bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-300 text-xs px-3 py-2 rounded-lg font-bold font-orbitron transition-all">
+                        class="flex-1 bg-black/60 border border-gray-700 focus:border-cyan-400 text-xs rounded-lg px-3 py-1.5 text-white outline-none">
+                    <button type="submit" class="bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-300 text-xs px-3 py-1.5 rounded-lg font-bold font-orbitron">
                         Enviar
                     </button>
                 </form>
             </div>
 
-            <!-- Ayuda de Controles -->
+            <!-- Controls Info -->
             <div class="hidden md:flex flex-col gap-1 text-[11px] text-gray-400 bg-black/70 backdrop-blur-sm p-3 rounded-xl border border-gray-800 text-right">
-                <p><span class="text-cyan-300 font-bold">A / D</span> o <span class="text-cyan-300 font-bold">← / →</span> Moverse</p>
-                <p><span class="text-cyan-300 font-bold">W / Espacio / ↑</span> Saltar</p>
-                <p><span class="text-purple-300 font-bold">ESC</span> Abrir Menú Pausa</p>
+                <p><span class="text-cyan-300 font-bold">A / D</span> Moverse</p>
+                <p><span class="text-cyan-300 font-bold">W / Espacio</span> Saltar</p>
+                <p><span class="text-purple-300 font-bold">ESC</span> Pausa (Spring Motion)</p>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT PRINCIPAL OPTIMIZADO -->
+    <!-- JAVASCRIPT ENGINE & P2P MULTIPLAYER -->
     <script>
         /**
-         * NEO PLAYERS - ENGINE & MULTIPLAYER (WEBRTC PEERJS)
+         * NEO PLAYERS ENGINE - ALL GAME MODES, SPRING PHYSICS & WEBRTC
          */
 
-        const DEFAULT_GLOBAL_ROOM = "neo-players-global-hub";
         const GRAVITY = 0.65;
         const FRICTION = 0.84;
-        const ACCELERATION = 0.95;
+        const BASE_ACCEL = 0.95;
         const JUMP_FORCE = -14;
         const PLAYER_SIZE = 36;
         const FLOOR_HEIGHT = 120;
 
-        // Estado del Juego
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d', { alpha: false }); // Optimización de renderizado 2D
+        const ctx = canvas.getContext('2d', { alpha: false });
 
+        // Global State
         let myUsername = "Player_" + Math.floor(Math.random() * 900 + 100);
-        let myColor = "#00f3ff";
-        let roomID = DEFAULT_GLOBAL_ROOM;
-        let isPaused = false;
+        let myColor = "#00F3FF";
+        let roomID = "";
+        let isHost = false;
+        let currentGameMode = "playground"; // playground, race_classic, race_mortal, race_endless
+        let matchState = "lobby"; // lobby, countdown, playing, ended
         
         let peer = null;
-        let connections = {}; 
-        let remotePlayers = {}; 
+        let connections = {};
+        let remotePlayers = {};
+        
+        // Race winners & finish tracking
+        let winnersList = []; // [{id, name, color, time}]
+        let spectateIndex = 0;
 
-        // Estado del Jugador Local (Físicas de Resorte)
+        // Local Player State
         const localPlayer = {
             id: null,
-            x: 200,
+            x: 150,
             y: 0,
             vx: 0,
             vy: 0,
@@ -268,33 +427,59 @@
             scaleX: 1,
             scaleY: 1,
             springStiffness: 0.15,
-            springDamping: 0.7,
             trail: [],
             chatBubble: null,
             color: myColor,
-            name: myUsername
+            name: myUsername,
+            checkpointX: 150,
+            checkpointY: 0,
+            isDead: false,
+            finished: false,
+            straightDriveTimer: 0,
+            nitroMultiplier: 1.0,
+            distanceTraveled: 0
         };
 
         const keys = { left: false, right: false, jump: false };
 
+        // Spring Physics state for ESC Pause Menu Modal
+        const pauseSpring = {
+            isOpen: false,
+            scale: 0,
+            velocity: 0,
+            stiffness: 0.18,
+            damping: 0.65
+        };
+
+        // Track & Obstacles (Race Modes)
+        let mapPlatforms = []; // [{x, y, w, h, isHazard, isFinish, isCheckpoint}]
+        let cameraX = 0;
+
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
-            localPlayer.y = Math.min(localPlayer.y, canvas.height - FLOOR_HEIGHT - PLAYER_SIZE);
         }
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
         // ---------------------------------------------------------------------
-        // GESTIÓN DE COLORES PERSONALIZADOS Y PERFIL
+        // ROOM CODE GENERATOR & PROFILES
         // ---------------------------------------------------------------------
+
+        function generate3DigitCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let code = "";
+            for (let i = 0; i < 3; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
 
         const usernameInput = document.getElementById('usernameInput');
         const customColorInput = document.getElementById('customColorInput');
         const ingameColorPicker = document.getElementById('ingameColorPicker');
         const colorHexDisplay = document.getElementById('colorHexDisplay');
 
-        // Formato de nombre sin espacios
         usernameInput.addEventListener('input', (e) => {
             const start = e.target.selectionStart;
             e.target.value = e.target.value.replace(/\s+/g, '_');
@@ -314,105 +499,78 @@
         ingameColorPicker.addEventListener('input', (e) => updatePlayerColor(e.target.value));
 
         // ---------------------------------------------------------------------
-        // MENÚ DE PAUSA (ESC)
+        // WEBRTC PEERJS MULTIPLAYER
         // ---------------------------------------------------------------------
-
-        const escapeMenu = document.getElementById('escapeMenu');
-
-        function toggleEscapeMenu(show) {
-            isPaused = (show !== undefined) ? show : escapeMenu.classList.contains('hidden');
-            if (isPaused) {
-                escapeMenu.classList.remove('hidden');
-            } else {
-                escapeMenu.classList.add('hidden');
-            }
-        }
-
-        document.getElementById('resumeGameBtn').addEventListener('click', () => toggleEscapeMenu(false));
-
-        document.getElementById('respawnBtn').addEventListener('click', () => {
-            respawnPlayer();
-            toggleEscapeMenu(false);
-        });
-
-        document.getElementById('backToTitleBtn').addEventListener('click', () => {
-            disconnectPeer();
-            toggleEscapeMenu(false);
-            document.getElementById('gameUI').classList.add('hidden');
-            document.getElementById('loginModal').classList.remove('hidden');
-        });
-
-        function respawnPlayer() {
-            localPlayer.x = Math.random() * (canvas.width - 200) + 100;
-            localPlayer.y = 0;
-            localPlayer.vx = 0;
-            localPlayer.vy = 0;
-            localPlayer.scaleX = 1;
-            localPlayer.scaleY = 1;
-        }
-
-        // ---------------------------------------------------------------------
-        // MULTIPLAYER PEERJS (WEBRTC)
-        // ---------------------------------------------------------------------
-
-        const statusMsg = document.getElementById('statusMessage');
 
         function setStatus(text, isError = false) {
-            statusMsg.textContent = text;
-            statusMsg.className = isError ? "text-center text-xs text-red-400 font-mono" : "text-center text-xs text-cyan-400 font-mono";
+            const el = document.getElementById('statusMessage');
+            el.textContent = text;
+            el.className = isError ? "text-center text-xs text-red-400 font-mono" : "text-center text-xs text-cyan-400 font-mono";
         }
 
         function disconnectPeer() {
-            if (peer) {
-                peer.destroy();
-                peer = null;
-            }
+            if (peer) { peer.destroy(); peer = null; }
             connections = {};
             remotePlayers = {};
-            updatePlayerCount();
+            updateLobbyPlayerList();
         }
 
-        function initMultiplayer(targetRoom) {
+        function initPeerConnection(code, asHost) {
             disconnectPeer();
-            setStatus("Conectando a red Neo Players P2P...");
+            roomID = code.toUpperCase();
+            isHost = asHost;
 
-            roomID = targetRoom || DEFAULT_GLOBAL_ROOM;
-            const peerId = `${roomID}-${Math.random().toString(36).substr(2, 9)}`;
+            setStatus("Estableciendo conexión P2P...");
+
+            // Create peer ID
+            const peerId = isHost ? `neo-${roomID}-host` : `neo-${roomID}-${Math.random().toString(36).substr(2, 6)}`;
             localPlayer.id = peerId;
 
             peer = new Peer(peerId, { debug: 1 });
 
             peer.on('open', () => {
-                setStatus("¡Conectado exitosamente!");
-                document.getElementById('loginModal').classList.add('hidden');
-                document.getElementById('gameUI').classList.remove('hidden');
-                document.getElementById('currentRoomDisplay').textContent = roomID;
-                respawnPlayer();
+                setStatus("¡Conectado!");
+                openWaitingRoomUI();
+
+                if (!isHost) {
+                    // Client connects to Host
+                    const hostPeerId = `neo-${roomID}-host`;
+                    const conn = peer.connect(hostPeerId);
+                    setupConnection(conn);
+                }
             });
 
             peer.on('connection', (conn) => setupConnection(conn));
 
             peer.on('error', (err) => {
-                console.error("Error PeerJS:", err);
-                setStatus("Error de red: " + err.type, true);
+                console.error("PeerJS Error:", err);
+                if (err.type === 'unavailable-id' && isHost) {
+                    setStatus("La sala ya existe. Intenta unirte.", true);
+                } else {
+                    setStatus("Error de red: " + err.type, true);
+                }
             });
         }
 
         function setupConnection(conn) {
             conn.on('open', () => {
                 connections[conn.peer] = conn;
-                updatePlayerCount();
+                updateLobbyPlayerList();
 
+                // Send JOIN greeting
                 conn.send({
                     type: 'JOIN',
-                    player: {
-                        id: localPlayer.id,
-                        name: localPlayer.name,
-                        color: localPlayer.color,
-                        x: localPlayer.x,
-                        y: localPlayer.y
-                    }
+                    player: { id: localPlayer.id, name: localPlayer.name, color: localPlayer.color }
                 });
+
+                // If host, sync state to new player
+                if (isHost) {
+                    conn.send({
+                        type: 'HOST_SYNC',
+                        gameMode: currentGameMode,
+                        matchState: matchState
+                    });
+                }
             });
 
             conn.on('data', (data) => handleNetworkData(conn.peer, data));
@@ -423,7 +581,7 @@
         function removePeer(peerId) {
             delete connections[peerId];
             delete remotePlayers[peerId];
-            updatePlayerCount();
+            updateLobbyPlayerList();
         }
 
         function broadcastData(data) {
@@ -444,6 +602,8 @@
                 y: Math.round(localPlayer.y),
                 scaleX: parseFloat(localPlayer.scaleX.toFixed(2)),
                 scaleY: parseFloat(localPlayer.scaleY.toFixed(2)),
+                isDead: localPlayer.isDead,
+                finished: localPlayer.finished,
                 chatBubble: localPlayer.chatBubble
             });
         }
@@ -455,21 +615,18 @@
                     remotePlayers[peerId] = {
                         id: peerId,
                         name: info.name || "Jugador",
-                        color: info.color || "#ff0055",
-                        x: info.x || 0,
+                        color: info.color || "#FF0055",
+                        x: info.x || 150,
                         y: info.y || 0,
-                        scaleX: 1,
-                        scaleY: 1,
-                        targetX: info.x || 0,
+                        scaleX: 1, scaleY: 1,
+                        targetX: info.x || 150,
                         targetY: info.y || 0,
+                        isDead: false,
+                        finished: false,
                         trail: [],
                         chatBubble: null
                     };
-
-                    if (!connections[peerId]) {
-                        const conn = peer.connect(peerId);
-                        setupConnection(conn);
-                    }
+                    updateLobbyPlayerList();
                 } else {
                     const p = remotePlayers[peerId];
                     p.name = info.name || p.name;
@@ -478,25 +635,32 @@
                     p.targetY = info.y;
                     p.scaleX = info.scaleX || 1;
                     p.scaleY = info.scaleY || 1;
+                    p.isDead = info.isDead || false;
+                    p.finished = info.finished || false;
                     if (info.chatBubble) p.chatBubble = info.chatBubble;
                 }
+            } else if (data.type === 'HOST_SYNC') {
+                currentGameMode = data.gameMode;
+                setSelectedRadioMode(currentGameMode);
+            } else if (data.type === 'MODE_CHANGE') {
+                currentGameMode = data.gameMode;
+                setSelectedRadioMode(currentGameMode);
+            } else if (data.type === 'START_COUNTDOWN') {
+                startMatchCountdownSequence(data.seed);
+            } else if (data.type === 'PLAYER_FINISHED') {
+                registerWinner(data.winner);
             } else if (data.type === 'CHAT') {
                 addChatMessage(data.name, data.message, data.color);
                 if (remotePlayers[peerId]) {
-                    remotePlayers[peerId].chatBubble = {
-                        text: data.message,
-                        expires: Date.now() + 4500
-                    };
+                    remotePlayers[peerId].chatBubble = { text: data.message, expires: Date.now() + 4500 };
                 }
             }
         }
 
-        function updatePlayerCount() {
-            const count = Object.keys(connections).length + 1;
-            document.getElementById('playerCountDisplay').textContent = `${count} ${count === 1 ? 'Jugador' : 'Jugadores'}`;
-        }
+        // ---------------------------------------------------------------------
+        // PRE-LOBBY & GAME MODE MANAGEMENT
+        // ---------------------------------------------------------------------
 
-        // Lógica de botones del lobby
         function prepareUserData() {
             let val = usernameInput.value.trim().replace(/\s+/g, '_');
             if (!val) val = "Player_" + Math.floor(Math.random() * 899 + 100);
@@ -507,26 +671,73 @@
 
         document.getElementById('joinGlobalBtn').addEventListener('click', () => {
             prepareUserData();
-            initMultiplayer(DEFAULT_GLOBAL_ROOM);
+            initPeerConnection("GLB", false);
         });
 
         document.getElementById('createRoomBtn').addEventListener('click', () => {
             prepareUserData();
-            const customRoom = document.getElementById('roomInput').value.trim() || "sala-" + Math.floor(Math.random()*8999 + 1000);
-            initMultiplayer(customRoom);
+            const code = generate3DigitCode();
+            initPeerConnection(code, true);
         });
 
         document.getElementById('joinPrivateBtn').addEventListener('click', () => {
             prepareUserData();
-            const roomToJoin = document.getElementById('roomInput').value.trim();
-            if (!roomToJoin) {
-                setStatus("Ingresa un código de sala válido.", true);
+            const inputCode = document.getElementById('roomInput').value.trim().toUpperCase();
+            if (inputCode.length !== 3) {
+                setStatus("Ingresa un código exacto de 3 dígitos.", true);
                 return;
             }
-            initMultiplayer(roomToJoin);
+            initPeerConnection(inputCode, false);
         });
 
-        document.getElementById('copyRoomBtn').addEventListener('click', () => {
+        function openWaitingRoomUI() {
+            document.getElementById('loginModal').classList.add('hidden');
+            document.getElementById('waitingRoomModal').classList.remove('hidden');
+            document.getElementById('lobbyRoomCode').textContent = roomID;
+
+            const hostBadge = document.getElementById('hostStatusBadge');
+            const startBtn = document.getElementById('startMatchBtn');
+            const clientNotice = document.getElementById('clientWaitingNotice');
+
+            if (isHost) {
+                hostBadge.textContent = "ERES EL HOST";
+                hostBadge.className = "bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold";
+                startBtn.classList.remove('hidden');
+                clientNotice.classList.add('hidden');
+            } else {
+                hostBadge.textContent = "CONECTADO A HOST";
+                hostBadge.className = "bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold";
+                startBtn.classList.add('hidden');
+                clientNotice.classList.remove('hidden');
+            }
+
+            updateLobbyPlayerList();
+        }
+
+        function updateLobbyPlayerList() {
+            const listEl = document.getElementById('lobbyPlayerList');
+            if (!listEl) return;
+
+            const allPlayers = [
+                { name: localPlayer.name, color: localPlayer.color, isMe: true, isHost: isHost },
+                ...Object.values(remotePlayers).map(p => ({ name: p.name, color: p.color, isMe: false, isHost: p.id.includes('-host') }))
+            ];
+
+            document.getElementById('lobbyPlayerCount').textContent = `${allPlayers.length}/8`;
+            document.getElementById('playerCountDisplay').textContent = `${allPlayers.length} ${allPlayers.length === 1 ? 'Jugador' : 'Jugadores'}`;
+
+            listEl.innerHTML = allPlayers.map(p => `
+                <div class="flex items-center justify-between bg-black/60 p-2 rounded-xl border border-gray-800">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${p.color}"></span>
+                        <span class="text-xs font-orbitron text-gray-200">${escapeHtml(p.name)} ${p.isMe ? '<i class="text-[10px] text-cyan-400">(Tú)</i>' : ''}</span>
+                    </div>
+                    ${p.isHost ? '<span class="text-[9px] bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 px-2 py-0.5 rounded font-orbitron">HOST</span>' : ''}
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('copyLobbyCodeBtn').addEventListener('click', () => {
             const dummy = document.createElement('textarea');
             dummy.value = roomID;
             document.body.appendChild(dummy);
@@ -534,13 +745,207 @@
             document.execCommand('copy');
             document.body.removeChild(dummy);
             
-            const btn = document.getElementById('copyRoomBtn');
+            const btn = document.getElementById('copyLobbyCodeBtn');
             btn.textContent = "¡Copiado!";
-            setTimeout(() => btn.textContent = "Copiar ID", 2000);
+            setTimeout(() => btn.textContent = "Copiar Código", 2000);
         });
 
+        document.getElementById('leaveLobbyBtn').addEventListener('click', () => {
+            disconnectPeer();
+            document.getElementById('waitingRoomModal').classList.add('hidden');
+            document.getElementById('gameUI').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        });
+
+        // Mode Radio selection for Host
+        document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (!isHost) return;
+                currentGameMode = e.target.value;
+                broadcastData({ type: 'MODE_CHANGE', gameMode: currentGameMode });
+            });
+        });
+
+        function setSelectedRadioMode(mode) {
+            document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
+                radio.checked = (radio.value === mode);
+                radio.disabled = !isHost;
+            });
+        }
+
         // ---------------------------------------------------------------------
-        // CONTROLES DE TECLADO Y EVENTO ESCAPE
+        // SHUTTER COUNTDOWN & MATCH START
+        // ---------------------------------------------------------------------
+
+        document.getElementById('startMatchBtn').addEventListener('click', () => {
+            if (!isHost) return;
+            const mapSeed = Math.floor(Math.random() * 999999);
+            broadcastData({ type: 'START_COUNTDOWN', seed: mapSeed });
+            startMatchCountdownSequence(mapSeed);
+        });
+
+        function startMatchCountdownSequence(seed) {
+            matchState = "countdown";
+            winnersList = [];
+            
+            document.getElementById('waitingRoomModal').classList.add('hidden');
+            document.getElementById('matchResultsModal').classList.add('hidden');
+            document.getElementById('gameUI').classList.remove('hidden');
+
+            document.getElementById('modeBadge').textContent = `MODO: ${currentGameMode.toUpperCase().replace('_', ' ')}`;
+            document.getElementById('currentRoomDisplay').textContent = roomID;
+
+            // Generate map based on mode and seed
+            generateMapLayout(currentGameMode, seed);
+            respawnPlayer(true);
+
+            // Shutter Closing Animation
+            document.body.classList.add('shutter-active');
+            const overlay = document.getElementById('countdownOverlay');
+            const countText = document.getElementById('countdownText');
+            overlay.classList.remove('hidden');
+
+            let secondsLeft = 5;
+            countText.textContent = secondsLeft;
+
+            const timer = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft > 0) {
+                    countText.textContent = secondsLeft;
+                } else {
+                    clearInterval(timer);
+                    countText.textContent = "¡YA!";
+                    setTimeout(() => {
+                        overlay.classList.add('hidden');
+                        document.body.classList.remove('shutter-active');
+                        matchState = "playing";
+                    }, 500);
+                }
+            }, 1000);
+        }
+
+        // ---------------------------------------------------------------------
+        // PROCEDURAL MAP GENERATOR
+        // ---------------------------------------------------------------------
+
+        function generateMapLayout(mode, seed) {
+            mapPlatforms = [];
+
+            if (mode === 'playground') {
+                // Flat empty ground
+                mapPlatforms.push({ x: -1000, y: canvas.height - FLOOR_HEIGHT, w: 10000, h: FLOOR_HEIGHT, type: 'ground' });
+                return;
+            }
+
+            // Pseudo-random generator using seed
+            let s = seed;
+            function random() {
+                let x = Math.sin(s++) * 10000;
+                return x - Math.floor(x);
+            }
+
+            let currentX = 0;
+            const startPlatformWidth = 600;
+
+            // Spawn platform
+            mapPlatforms.push({ x: -200, y: canvas.height - FLOOR_HEIGHT, w: startPlatformWidth, h: FLOOR_HEIGHT, type: 'ground' });
+            currentX += startPlatformWidth - 200;
+
+            const mapLength = (mode === 'race_endless') ? 50 : 25; // number of chunks
+
+            for (let i = 0; i < mapLength; i++) {
+                const gap = 80 + Math.floor(random() * 140);
+                const platW = 200 + Math.floor(random() * 350);
+                const platY = canvas.height - FLOOR_HEIGHT - Math.floor(random() * 120);
+
+                currentX += gap;
+                mapPlatforms.push({ x: currentX, y: platY, w: platW, h: 30, type: 'platform' });
+
+                // Add hazards/spikes
+                if (random() > 0.4 && platW > 250) {
+                    mapPlatforms.push({ x: currentX + 80, y: platY - 15, w: 40, h: 15, type: 'hazard' });
+                }
+
+                // Add checkpoint (only in Classic mode)
+                if (mode === 'race_classic' && i % 6 === 5) {
+                    mapPlatforms.push({ x: currentX + platW / 2, y: platY - 60, w: 20, h: 60, type: 'checkpoint' });
+                }
+
+                currentX += platW;
+            }
+
+            // Finish Portal (Non-endless)
+            if (mode !== 'race_endless') {
+                mapPlatforms.push({ x: currentX + 100, y: canvas.height - FLOOR_HEIGHT - 200, w: 80, h: 200, type: 'finish' });
+                mapPlatforms.push({ x: currentX, y: canvas.height - FLOOR_HEIGHT, w: 400, h: FLOOR_HEIGHT, type: 'ground' });
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // ESC PAUSE MENU (SPRING PHYSICS ANIMATION)
+        // ---------------------------------------------------------------------
+
+        const escapeMenu = document.getElementById('escapeMenu');
+        const pauseModalBox = document.getElementById('pauseModalBox');
+
+        function toggleEscapeMenu(show) {
+            const targetState = (show !== undefined) ? show : !pauseSpring.isOpen;
+            pauseSpring.isOpen = targetState;
+
+            if (pauseSpring.isOpen) {
+                escapeMenu.classList.remove('hidden');
+            }
+        }
+
+        function updatePauseMenuSpring() {
+            const targetScale = pauseSpring.isOpen ? 1 : 0;
+            const force = (targetScale - pauseSpring.scale) * pauseSpring.stiffness;
+            pauseSpring.velocity = (pauseSpring.velocity + force) * pauseSpring.damping;
+            pauseSpring.scale += pauseSpring.velocity;
+
+            pauseModalBox.style.transform = `scale(${Math.max(0, pauseSpring.scale)}) squish`;
+
+            if (!pauseSpring.isOpen && pauseSpring.scale < 0.02) {
+                escapeMenu.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('resumeGameBtn').addEventListener('click', () => toggleEscapeMenu(false));
+        document.getElementById('respawnBtn').addEventListener('click', () => {
+            respawnPlayer();
+            toggleEscapeMenu(false);
+        });
+        document.getElementById('backToTitleBtn').addEventListener('click', () => {
+            disconnectPeer();
+            toggleEscapeMenu(false);
+            document.getElementById('gameUI').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        });
+
+        function respawnPlayer(fullReset = false) {
+            if (fullReset || currentGameMode === 'playground') {
+                localPlayer.x = 150;
+                localPlayer.y = canvas.height - FLOOR_HEIGHT - PLAYER_SIZE - 50;
+                localPlayer.checkpointX = 150;
+                localPlayer.checkpointY = localPlayer.y;
+            } else {
+                localPlayer.x = localPlayer.checkpointX;
+                localPlayer.y = localPlayer.checkpointY;
+            }
+
+            localPlayer.vx = 0;
+            localPlayer.vy = 0;
+            localPlayer.scaleX = 1;
+            localPlayer.scaleY = 1;
+            localPlayer.isDead = false;
+            localPlayer.finished = false;
+            localPlayer.straightDriveTimer = 0;
+            localPlayer.nitroMultiplier = 1.0;
+            document.getElementById('spectatorBar').classList.add('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // CONTROLS & SPECTATOR SYSTEM
         // ---------------------------------------------------------------------
 
         window.addEventListener('keydown', (e) => {
@@ -550,7 +955,14 @@
             }
 
             if (document.activeElement === document.getElementById('chatInput') || 
-                document.activeElement === usernameInput || isPaused) {
+                document.activeElement === usernameInput || pauseSpring.isOpen) {
+                return;
+            }
+
+            if (localPlayer.isDead) {
+                // Cycle spectator target
+                if (e.code === 'ArrowRight' || e.code === 'KeyD') spectateIndex++;
+                if (e.code === 'ArrowLeft' || e.code === 'KeyA') spectateIndex--;
                 return;
             }
 
@@ -578,14 +990,37 @@
         }
 
         // ---------------------------------------------------------------------
-        // MOTOR FÍSICO (SPRING PHYSICS)
+        // PHYSICS ENGINE & SPEED NITRO MECHANIC
         // ---------------------------------------------------------------------
 
         function updatePhysics() {
-            if (isPaused) return;
+            updatePauseMenuSpring();
 
-            if (keys.left) localPlayer.vx -= ACCELERATION;
-            if (keys.right) localPlayer.vx += ACCELERATION;
+            if (pauseSpring.isOpen || matchState !== "playing" || localPlayer.isDead) return;
+
+            // Straight speed nitro mechanic
+            if (keys.right && !keys.left) {
+                localPlayer.straightDriveTimer += 0.016;
+                localPlayer.nitroMultiplier = Math.min(1.8, 1.0 + localPlayer.straightDriveTimer * 0.15);
+                localPlayer.vx += BASE_ACCEL * localPlayer.nitroMultiplier;
+            } else if (keys.left && !keys.right) {
+                localPlayer.straightDriveTimer += 0.016;
+                localPlayer.nitroMultiplier = Math.min(1.8, 1.0 + localPlayer.straightDriveTimer * 0.15);
+                localPlayer.vx -= BASE_ACCEL * localPlayer.nitroMultiplier;
+            } else {
+                localPlayer.straightDriveTimer = 0;
+                localPlayer.nitroMultiplier = 1.0;
+            }
+
+            // UI Speedometer Update
+            const nitroContainer = document.getElementById('nitroBarContainer');
+            if (currentGameMode !== 'playground') {
+                nitroContainer.classList.remove('hidden');
+                const fillPercent = ((localPlayer.nitroMultiplier - 1.0) / 0.8) * 100;
+                document.getElementById('nitroBarFill').style.width = `${fillPercent}%`;
+            } else {
+                nitroContainer.classList.add('hidden');
+            }
 
             localPlayer.vx *= FRICTION;
             localPlayer.vy += GRAVITY;
@@ -593,38 +1028,54 @@
             localPlayer.x += localPlayer.vx;
             localPlayer.y += localPlayer.vy;
 
-            if (localPlayer.x < 0) {
-                localPlayer.x = 0;
-                localPlayer.vx = 0;
-            } else if (localPlayer.x > canvas.width - PLAYER_SIZE) {
-                localPlayer.x = canvas.width - PLAYER_SIZE;
-                localPlayer.vx = 0;
-            }
+            // Collision Detection with Platforms
+            localPlayer.isGrounded = false;
+            const playerBox = { x: localPlayer.x, y: localPlayer.y, w: PLAYER_SIZE, h: PLAYER_SIZE };
 
-            const floorY = canvas.height - FLOOR_HEIGHT - PLAYER_SIZE;
-            if (localPlayer.y >= floorY) {
-                if (!localPlayer.isGrounded && localPlayer.vy > 2) {
-                    const impactForce = Math.min(localPlayer.vy * 0.03, 0.45);
-                    localPlayer.scaleX = 1 + impactForce * 1.2;
-                    localPlayer.scaleY = 1 - impactForce * 0.8;
+            for (let plat of mapPlatforms) {
+                if (checkCollision(playerBox, plat)) {
+                    if (plat.type === 'hazard') {
+                        handlePlayerDeath();
+                        return;
+                    }
+                    if (plat.type === 'checkpoint') {
+                        localPlayer.checkpointX = plat.x;
+                        localPlayer.checkpointY = plat.y - PLAYER_SIZE;
+                    }
+                    if (plat.type === 'finish' && !localPlayer.finished) {
+                        handlePlayerFinish();
+                    }
+                    if (plat.type === 'ground' || plat.type === 'platform') {
+                        // Landing logic
+                        if (localPlayer.vy > 0 && (localPlayer.y + PLAYER_SIZE - localPlayer.vy) <= plat.y + 10) {
+                            if (localPlayer.vy > 2) {
+                                const impactForce = Math.min(localPlayer.vy * 0.03, 0.45);
+                                localPlayer.scaleX = 1 + impactForce * 1.2;
+                                localPlayer.scaleY = 1 - impactForce * 0.8;
+                            }
+                            localPlayer.y = plat.y - PLAYER_SIZE;
+                            localPlayer.vy = 0;
+                            localPlayer.isGrounded = true;
+                        }
+                    }
                 }
-                localPlayer.y = floorY;
-                localPlayer.vy = 0;
-                localPlayer.isGrounded = true;
-            } else {
-                localPlayer.isGrounded = false;
             }
 
-            // Restauración Spring Phys (Hooke)
+            // Fall into void death
+            if (localPlayer.y > canvas.height + 300) {
+                handlePlayerDeath();
+            }
+
+            // Spring physics restoration
             localPlayer.scaleX += (1 - localPlayer.scaleX) * localPlayer.springStiffness;
             localPlayer.scaleY += (1 - localPlayer.scaleY) * localPlayer.springStiffness;
 
-            // Estela
+            // Trail effect
             localPlayer.trail.push({ x: localPlayer.x, y: localPlayer.y, alpha: 0.6 });
             if (localPlayer.trail.length > 8) localPlayer.trail.shift();
             localPlayer.trail.forEach(t => t.alpha -= 0.07);
 
-            // Interpolación de remotos
+            // Interpolate remote players
             for (let id in remotePlayers) {
                 const rp = remotePlayers[id];
                 rp.x += (rp.targetX - rp.x) * 0.3;
@@ -640,44 +1091,174 @@
             }
         }
 
+        function checkCollision(r1, r2) {
+            return !(r2.x > r1.x + r1.w || 
+                     r2.x + r2.w < r1.x || 
+                     r2.y > r1.y + r1.h ||
+                     r2.y + r2.h < r1.y);
+        }
+
+        function handlePlayerDeath() {
+            if (currentGameMode === 'race_mortal' || currentGameMode === 'race_endless') {
+                localPlayer.isDead = true;
+                document.getElementById('spectatorBar').classList.remove('hidden');
+                checkMortalWinCondition();
+            } else {
+                respawnPlayer(false);
+            }
+        }
+
+        function handlePlayerFinish() {
+            localPlayer.finished = true;
+            const winnerObj = { id: localPlayer.id, name: localPlayer.name, color: localPlayer.color };
+            registerWinner(winnerObj);
+            broadcastData({ type: 'PLAYER_FINISHED', winner: winnerObj });
+        }
+
+        function registerWinner(winner) {
+            if (!winnersList.some(w => w.id === winner.id)) {
+                winnersList.push(winner);
+            }
+
+            if (winnersList.length >= 3 || checkAllPlayersFinished()) {
+                showMatchResultsModal();
+            }
+        }
+
+        function checkMortalWinCondition() {
+            const aliveRemotes = Object.values(remotePlayers).filter(p => !p.isDead);
+            if (!localPlayer.isDead) return;
+
+            if (aliveRemotes.length === 1 && isHost) {
+                const survivor = aliveRemotes[0];
+                registerWinner({ id: survivor.id, name: survivor.name, color: survivor.color });
+            }
+        }
+
+        function checkAllPlayersFinished() {
+            const allRemotesFinished = Object.values(remotePlayers).every(p => p.finished || p.isDead);
+            return (localPlayer.finished || localPlayer.isDead) && allRemotesFinished;
+        }
+
+        function showMatchResultsModal() {
+            matchState = "ended";
+            const resultsModal = document.getElementById('matchResultsModal');
+            const podiumList = document.getElementById('podiumList');
+            const adminControls = document.getElementById('adminResultsControls');
+            const clientNotice = document.getElementById('clientResultsNotice');
+
+            resultsModal.classList.remove('hidden');
+
+            podiumList.innerHTML = winnersList.map((w, index) => `
+                <div class="flex items-center justify-between bg-black/70 p-3 rounded-2xl border ${index === 0 ? 'border-yellow-400 neon-border-gold' : 'border-gray-700'}">
+                    <div class="flex items-center gap-3">
+                        <span class="font-orbitron font-black text-lg ${index === 0 ? 'text-yellow-400' : 'text-gray-400'}">#${index + 1}</span>
+                        <span class="w-4 h-4 rounded-full" style="background-color: ${w.color}"></span>
+                        <span class="font-orbitron font-bold text-sm text-white">${escapeHtml(w.name)}</span>
+                    </div>
+                    <span class="text-xs text-yellow-300 font-mono font-bold">${index === 0 ? '¡VICTORIA!' : 'FINALISTA'}</span>
+                </div>
+            `).join('');
+
+            if (isHost) {
+                adminControls.classList.remove('hidden');
+                clientNotice.classList.add('hidden');
+            } else {
+                adminControls.classList.add('hidden');
+                clientNotice.classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('repeatMatchBtn').addEventListener('click', () => {
+            if (!isHost) return;
+            const seed = Math.floor(Math.random() * 999999);
+            broadcastData({ type: 'START_COUNTDOWN', seed: seed });
+            startMatchCountdownSequence(seed);
+        });
+
+        document.getElementById('changeModeBtn').addEventListener('click', () => {
+            if (!isHost) return;
+            document.getElementById('matchResultsModal').classList.add('hidden');
+            document.getElementById('waitingRoomModal').classList.remove('hidden');
+        });
+
         // ---------------------------------------------------------------------
-        // RENDERIZADO OPTIMIZADO
+        // RENDER SYSTEM (CAMERA & DRAWING)
         // ---------------------------------------------------------------------
 
         function drawMap() {
-            const floorY = canvas.height - FLOOR_HEIGHT;
-
-            // Cuadrícula Futurista
-            ctx.strokeStyle = "rgba(0, 243, 255, 0.04)";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-
-            const gridSize = 40;
-            for (let x = 0; x < canvas.width; x += gridSize) {
-                ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height);
+            // Camera follow
+            let targetCamX = localPlayer.x - canvas.width / 3;
+            
+            if (localPlayer.isDead) {
+                const alive = Object.values(remotePlayers).filter(p => !p.isDead);
+                if (alive.length > 0) {
+                    spectateIndex = (spectateIndex + alive.length) % alive.length;
+                    const target = alive[spectateIndex];
+                    targetCamX = target.x - canvas.width / 3;
+                    document.getElementById('spectatingTargetName').textContent = target.name;
+                }
             }
-            for (let y = 0; y < canvas.height; y += gridSize) {
-                ctx.moveTo(0, y); ctx.lineTo(canvas.width, y);
-            }
-            ctx.stroke();
+            
+            cameraX += (targetCamX - cameraX) * 0.1;
 
-            // Suelo Neón Principal
             ctx.save();
-            ctx.shadowColor = "#00f3ff";
-            ctx.shadowBlur = 18;
-            ctx.strokeStyle = "#00f3ff";
-            ctx.lineWidth = 4;
+            ctx.translate(-cameraX, 0);
 
-            ctx.beginPath();
-            ctx.moveTo(0, floorY);
-            ctx.lineTo(canvas.width, floorY);
-            ctx.stroke();
+            // Draw Platforms & Hazards
+            for (let plat of mapPlatforms) {
+                if (plat.type === 'ground' || plat.type === 'platform') {
+                    ctx.save();
+                    ctx.shadowColor = "#00f3ff";
+                    ctx.shadowBlur = 12;
+                    ctx.strokeStyle = "#00f3ff";
+                    ctx.fillStyle = "rgba(0, 243, 255, 0.15)";
+                    ctx.lineWidth = 2;
 
-            const grad = ctx.createLinearGradient(0, floorY, 0, canvas.height);
-            grad.addColorStop(0, "rgba(0, 243, 255, 0.12)");
-            grad.addColorStop(1, "rgba(3, 3, 5, 0.95)");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, floorY, canvas.width, FLOOR_HEIGHT);
+                    ctx.beginPath();
+                    ctx.roundRect(plat.x, plat.y, plat.w, plat.h, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                } else if (plat.type === 'hazard') {
+                    ctx.save();
+                    ctx.shadowColor = "#ff0055";
+                    ctx.shadowBlur = 15;
+                    ctx.fillStyle = "#ff0055";
+                    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.restore();
+                } else if (plat.type === 'checkpoint') {
+                    ctx.save();
+                    ctx.shadowColor = "#ffd700";
+                    ctx.shadowBlur = 15;
+                    ctx.strokeStyle = "#ffd700";
+                    ctx.lineWidth = 3;
+                    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.restore();
+                } else if (plat.type === 'finish') {
+                    ctx.save();
+                    ctx.shadowColor = "#b026ff";
+                    ctx.shadowBlur = 25;
+                    ctx.fillStyle = "rgba(176, 38, 255, 0.25)";
+                    ctx.strokeStyle = "#b026ff";
+                    ctx.lineWidth = 4;
+                    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+                    ctx.restore();
+                }
+            }
+
+            // Draw Remote Players
+            for (let id in remotePlayers) {
+                if (!remotePlayers[id].isDead) {
+                    drawCubePlayer(remotePlayers[id], false);
+                }
+            }
+
+            // Draw Local Player
+            if (!localPlayer.isDead) {
+                drawCubePlayer(localPlayer, true);
+            }
 
             ctx.restore();
         }
@@ -685,7 +1266,6 @@
         function drawCubePlayer(p, isLocal = false) {
             ctx.save();
 
-            // Estela
             p.trail.forEach((t) => {
                 if (t.alpha > 0) {
                     ctx.save();
@@ -696,7 +1276,6 @@
                 }
             });
 
-            // Resorte
             const centerX = p.x + PLAYER_SIZE / 2;
             const bottomY = p.y + PLAYER_SIZE;
 
@@ -704,7 +1283,6 @@
             ctx.scale(p.scaleX || 1, p.scaleY || 1);
             ctx.translate(-PLAYER_SIZE / 2, -PLAYER_SIZE);
 
-            // Neón
             ctx.shadowColor = p.color;
             ctx.shadowBlur = isLocal ? 22 : 12;
             ctx.fillStyle = p.color;
@@ -716,13 +1294,9 @@
             ctx.fill();
             ctx.stroke();
 
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
-            ctx.lineWidth = 1.5;
-            ctx.strokeRect(6, 6, PLAYER_SIZE - 12, PLAYER_SIZE - 12);
-
             ctx.restore();
 
-            // Nombre
+            // Nameplate
             ctx.save();
             ctx.font = "bold 12px 'Orbitron', sans-serif";
             ctx.textAlign = "center";
@@ -732,7 +1306,7 @@
             ctx.fillText(p.name, p.x + PLAYER_SIZE / 2, p.y - 12);
             ctx.restore();
 
-            // Chat Bubble
+            // Floating Chat Bubble
             if (p.chatBubble && Date.now() < p.chatBubble.expires) {
                 drawChatBubble(p.x + PLAYER_SIZE / 2, p.y - 32, p.chatBubble.text, p.color);
             }
@@ -768,7 +1342,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // CHAT DE TEXTO
+        // CHAT SYSTEM
         // ---------------------------------------------------------------------
 
         const chatForm = document.getElementById('chatForm');
@@ -807,7 +1381,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // GAME LOOP
+        // MAIN GAME LOOP
         // ---------------------------------------------------------------------
 
         function gameLoop() {
@@ -816,12 +1390,6 @@
 
             updatePhysics();
             drawMap();
-
-            for (let id in remotePlayers) {
-                drawCubePlayer(remotePlayers[id], false);
-            }
-
-            drawCubePlayer(localPlayer, true);
 
             requestAnimationFrame(gameLoop);
         }
