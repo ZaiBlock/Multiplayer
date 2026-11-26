@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Mario 2D P2P Multiplayer</title>
+    <title>NEO PLAYERS - P2P Multiplayer 2D</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- PeerJS CDN para WebRTC P2P sin servidor local -->
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
         body {
             font-family: 'Rajdhani', sans-serif;
-            background-color: #050508;
+            background-color: #030305;
             color: #ffffff;
             overflow: hidden;
             user-select: none;
@@ -23,34 +23,38 @@
             font-family: 'Orbitron', sans-serif;
         }
         
-        /* Neon Glow Effects */
-        .neon-border-cyan {
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4), inset 0 0 15px rgba(0, 243, 255, 0.2);
-            border: 2px solid #00f3ff;
+        /* Glassmorphism & Neon Borders */
+        .glass-panel {
+            background: rgba(10, 12, 22, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 243, 255, 0.15);
         }
-        .neon-border-magenta {
-            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4), inset 0 0 15px rgba(255, 0, 85, 0.2);
-            border: 2px solid #ff0055;
+        .neon-border-cyan {
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.25), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.6);
+        }
+        .neon-border-purple {
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.25), inset 0 0 15px rgba(176, 38, 255, 0.1);
+            border: 1px solid rgba(176, 38, 255, 0.6);
         }
         .neon-text-cyan {
-            text-shadow: 0 0 8px #00f3ff, 0 0 20px #00f3ff;
+            text-shadow: 0 0 10px #00f3ff, 0 0 25px rgba(0, 243, 255, 0.6);
         }
-        .neon-text-magenta {
-            text-shadow: 0 0 8px #ff0055, 0 0 20px #ff0055;
-        }
-        .neon-btn {
-            transition: all 0.2s ease-in-out;
-            background: rgba(10, 15, 30, 0.8);
-        }
-        .neon-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 0 20px currentColor;
-        }
-        .neon-btn:active {
-            transform: translateY(1px);
+        .neon-text-purple {
+            text-shadow: 0 0 10px #b026ff, 0 0 25px rgba(176, 38, 255, 0.6);
         }
 
-        /* Custom Scrollbar for Chat */
+        /* Input Custom Styling */
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+        input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 0.5rem;
+        }
+
+        /* Custom Scrollbar */
         #chat-messages::-webkit-scrollbar {
             width: 4px;
         }
@@ -67,7 +71,7 @@
             display: block;
             width: 100vw;
             height: 100vh;
-            background: radial-gradient(circle at center, #0c0d18 0%, #030305 100%);
+            background: radial-gradient(circle at center, #0b0d19 0%, #030305 100%);
         }
     </style>
 </head>
@@ -76,97 +80,138 @@
     <!-- CANVAS DE JUEGO -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- PANTALLA DE INICIO / LOGIN OVERLAY -->
-    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div class="max-w-md w-full bg-[#0a0c16]/90 p-8 rounded-2xl neon-border-cyan flex flex-col gap-6 relative">
+    <!-- LOBBY DE ENTRADA ORGANIZADO -->
+    <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto">
+        <div class="max-w-2xl w-full glass-panel p-6 sm:p-8 rounded-3xl neon-border-cyan flex flex-col gap-6 relative shadow-2xl my-auto">
             
+            <!-- Cabecera Neo Players -->
             <div class="text-center">
-                <h1 class="text-3xl font-black text-cyan-400 tracking-wider neon-text-cyan">NEON MARIO 2D</h1>
-                <p class="text-xs text-gray-400 mt-1 uppercase tracking-widest">WebRTC Multiplayer P2P Edition</p>
+                <h1 class="text-4xl sm:text-5xl font-black text-cyan-400 tracking-wider neon-text-cyan">NEO PLAYERS</h1>
+                <p class="text-xs text-purple-400 mt-1 uppercase tracking-widest font-semibold">WebRTC 2D Physics Multiplayer Hub</p>
             </div>
 
-            <!-- Campo Nombre -->
-            <div>
-                <label class="block text-xs text-cyan-300 font-bold uppercase tracking-widest mb-2">Tu Nombre de Usuario</label>
-                <input type="text" id="usernameInput" maxlength="15" placeholder="Ingresa_tu_nombre" 
-                    class="w-full bg-[#04060c] border border-cyan-500/50 rounded-xl px-4 py-3 text-cyan-200 focus:outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-500/50 font-orbitron transition-all">
-                <p class="text-[10px] text-gray-500 mt-1">* Los espacios se convertirán automáticamente en guiones bajos (_)</p>
-            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- PANEL IZQUIERDO: Configuración de Perfil -->
+                <div class="bg-black/40 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
+                    <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span> 1. Perfil del Jugador
+                    </h3>
 
-            <!-- Selección de Color -->
-            <div>
-                <label class="block text-xs text-cyan-300 font-bold uppercase tracking-widest mb-2">Color de tu Cubo Neón</label>
-                <div class="flex items-center justify-between gap-2" id="colorPalette">
-                    <button type="button" data-color="#00f3ff" class="color-opt w-10 h-10 rounded-lg bg-[#00f3ff] shadow-[0_0_10px_#00f3ff] border-2 border-white scale-110 transition-transform"></button>
-                    <button type="button" data-color="#ff0055" class="color-opt w-10 h-10 rounded-lg bg-[#ff0055] hover:scale-105 transition-transform"></button>
-                    <button type="button" data-color="#00ff66" class="color-opt w-10 h-10 rounded-lg bg-[#00ff66] hover:scale-105 transition-transform"></button>
-                    <button type="button" data-color="#ffcc00" class="color-opt w-10 h-10 rounded-lg bg-[#ffcc00] hover:scale-105 transition-transform"></button>
-                    <button type="button" data-color="#b026ff" class="color-opt w-10 h-10 rounded-lg bg-[#b026ff] hover:scale-105 transition-transform"></button>
-                    <!-- Input Libre Color -->
-                    <input type="color" id="customColorInput" value="#00f3ff" class="w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer">
+                    <!-- Nombre -->
+                    <div>
+                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-1">Nombre de Usuario</label>
+                        <input type="text" id="usernameInput" maxlength="15" placeholder="Tu_Nombre" 
+                            class="w-full bg-[#050711] border border-cyan-500/40 rounded-xl px-4 py-2.5 text-cyan-200 focus:outline-none focus:border-cyan-400 font-orbitron text-sm transition-all">
+                        <p class="text-[10px] text-gray-500 mt-1">* Sin espacios (conversión a _)</p>
+                    </div>
+
+                    <!-- Selector de Color Personalizado -->
+                    <div>
+                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-2">Color Personalizado del Cubo</label>
+                        <div class="flex items-center gap-3 bg-[#050711] p-2.5 rounded-xl border border-cyan-500/40">
+                            <input type="color" id="customColorInput" value="#00f3ff" class="w-12 h-10 rounded-lg bg-transparent border-0 cursor-pointer shadow-md">
+                            <div class="flex flex-col">
+                                <span id="colorHexDisplay" class="font-mono text-xs text-cyan-300 font-bold">#00F3FF</span>
+                                <span class="text-[10px] text-gray-500">Selecciona tu tono neón</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Selección de Sala -->
-            <div>
-                <label class="block text-xs text-cyan-300 font-bold uppercase tracking-widest mb-2">Código de Sala (Opcional)</label>
-                <input type="text" id="roomInput" placeholder="mario-global-room" 
-                    class="w-full bg-[#04060c] border border-gray-700 rounded-xl px-4 py-2.5 text-gray-300 text-sm focus:outline-none focus:border-cyan-400 font-mono">
-            </div>
+                <!-- PANEL DERECHO: Selección de Modo de Conexión -->
+                <div class="bg-black/40 p-5 rounded-2xl border border-gray-800 flex flex-col gap-4">
+                    <h3 class="text-xs font-bold text-purple-300 uppercase tracking-widest flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-purple-400"></span> 2. Salón & Servidores
+                    </h3>
 
-            <!-- Botones de Acción -->
-            <div class="flex flex-col gap-3 pt-2">
-                <button id="joinGlobalBtn" class="neon-btn text-cyan-400 border border-cyan-400 hover:bg-cyan-500/20 py-3 rounded-xl font-orbitron font-bold text-sm tracking-wider">
-                    ENTRAR A SALA PÚBLICA GLOBAL
-                </button>
-                <div class="flex gap-2">
-                    <button id="createRoomBtn" class="flex-1 border border-purple-500 text-purple-300 hover:bg-purple-500/20 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider">
-                        Crear / Unirse a Código
+                    <!-- Opción 1: Global -->
+                    <button id="joinGlobalBtn" class="w-full bg-cyan-500/10 border border-cyan-400 hover:bg-cyan-500/30 text-cyan-300 py-3 px-4 rounded-xl font-orbitron font-bold text-xs tracking-wider transition-all flex items-center justify-between shadow-lg">
+                        <span>ENTRAR A SERVER GLOBAL</span>
+                        <span class="text-[10px] bg-cyan-400/20 px-2 py-0.5 rounded text-cyan-200">Público</span>
                     </button>
+
+                    <div class="relative flex py-0.5 items-center">
+                        <div class="flex-grow border-t border-gray-800"></div>
+                        <span class="flex-shrink mx-2 text-[10px] text-gray-500 uppercase font-semibold">O Crear/Unirse</span>
+                        <div class="flex-grow border-t border-gray-800"></div>
+                    </div>
+
+                    <!-- Opción 2 y 3: Crear / Unirse -->
+                    <div class="flex flex-col gap-2">
+                        <input type="text" id="roomInput" placeholder="Código de sala personal..." 
+                            class="w-full bg-[#050711] border border-gray-700 rounded-xl px-3.5 py-2 text-gray-200 text-xs focus:outline-none focus:border-purple-400 font-mono">
+                        
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="createRoomBtn" class="bg-purple-600/20 border border-purple-500 hover:bg-purple-600/40 text-purple-200 py-2 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
+                                Crear / Ir
+                            </button>
+                            <button id="joinPrivateBtn" class="bg-gray-800/40 border border-gray-600 hover:bg-gray-700/40 text-gray-200 py-2 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
+                                Unirse a ID
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div id="statusMessage" class="text-center text-xs text-yellow-400 min-h-[16px] font-mono"></div>
+            <!-- Estado -->
+            <div id="statusMessage" class="text-center text-xs text-cyan-400 min-h-[16px] font-mono"></div>
+        </div>
+    </div>
+
+    <!-- MENÚ DE ESCAPE (MODAL DE PAUSA) -->
+    <div id="escapeMenu" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="max-w-xs w-full glass-panel p-6 rounded-2xl neon-border-purple flex flex-col gap-4 text-center shadow-2xl">
+            <h2 class="text-xl font-black text-purple-400 neon-text-purple tracking-widest">MENÚ DE PAUSA</h2>
+            <p class="text-[11px] text-gray-400">Elige una acción para continuar</p>
+
+            <div class="flex flex-col gap-3 mt-2">
+                <button id="resumeGameBtn" class="w-full bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-200 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                    Reanudar Juego
+                </button>
+                <button id="respawnBtn" class="w-full bg-purple-500/20 border border-purple-400 hover:bg-purple-500/40 text-purple-200 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                    Reiniciar Personaje
+                </button>
+                <button id="backToTitleBtn" class="w-full bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                    Volver al Título
+                </button>
+            </div>
         </div>
     </div>
 
     <!-- UI DEL JUEGO IN-GAME (OVERLAYS) -->
     <div id="gameUI" class="hidden pointer-events-none fixed inset-0 z-40 p-4 flex flex-col justify-between">
         
-        <!-- TOP BAR: Info de Sala y Botón de Color -->
+        <!-- TOP BAR -->
         <div class="flex justify-between items-start w-full">
-            <!-- Room Info -->
-            <div class="pointer-events-auto bg-[#0a0c16]/80 backdrop-blur-md px-4 py-2 rounded-xl border border-cyan-500/30 flex items-center gap-3 shadow-lg">
+            <div class="pointer-events-auto glass-panel px-4 py-2 rounded-2xl border border-cyan-500/30 flex items-center gap-3 shadow-lg">
                 <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
                 <div>
-                    <p class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Sala Activa</p>
+                    <p class="text-[9px] text-gray-400 uppercase tracking-widest font-bold">Sala Neo Players</p>
                     <p id="currentRoomDisplay" class="text-xs font-mono text-cyan-300 font-bold">...</p>
                 </div>
-                <button id="copyRoomBtn" class="ml-2 text-xs bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-cyan-200 px-2 py-1 rounded transition-colors">
+                <button id="copyRoomBtn" class="ml-2 text-xs bg-cyan-950/60 hover:bg-cyan-800/60 border border-cyan-500/40 text-cyan-200 px-2.5 py-1 rounded-lg transition-colors font-orbitron text-[10px]">
                     Copiar ID
                 </button>
             </div>
 
-            <!-- Controles Superiores Derecha: Color Cambiador Flotante -->
-            <div class="pointer-events-auto flex items-center gap-2 bg-[#0a0c16]/80 backdrop-blur-md p-2 rounded-xl border border-cyan-500/30">
-                <span class="text-xs text-cyan-300 font-bold px-2 hidden sm:inline">Color:</span>
-                <input type="color" id="ingameColorPicker" class="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer">
+            <!-- Selector de Color In-Game Personalizado -->
+            <div class="pointer-events-auto flex items-center gap-2 glass-panel p-2 rounded-2xl border border-cyan-500/30">
+                <span class="text-xs text-cyan-300 font-bold px-1 hidden sm:inline font-orbitron text-[11px]">COLOR:</span>
+                <input type="color" id="ingameColorPicker" value="#00f3ff" class="w-8 h-8 rounded-lg bg-transparent border-0 cursor-pointer shadow-sm">
             </div>
         </div>
 
-        <!-- BOTTOM BAR: Chat Box y Estado de Jugadores -->
+        <!-- BOTTOM BAR -->
         <div class="flex justify-between items-end w-full gap-4">
             <!-- Chat Overlay -->
-            <div class="pointer-events-auto w-full max-w-sm bg-[#0a0c16]/85 backdrop-blur-md rounded-2xl border border-cyan-500/30 p-3 flex flex-col gap-2 shadow-2xl">
-                <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex justify-between">
-                    <span>Chat Neon en Vivo</span>
-                    <span id="playerCountDisplay" class="text-gray-400">1 Jugador</span>
+            <div class="pointer-events-auto w-full max-w-sm glass-panel rounded-2xl border border-cyan-500/30 p-3 flex flex-col gap-2 shadow-2xl">
+                <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex justify-between font-orbitron">
+                    <span>Chat Neo en Vivo</span>
+                    <span id="playerCountDisplay" class="text-purple-300">1 Jugador</span>
                 </div>
-                <!-- Area de mensajes -->
                 <div id="chat-messages" class="h-32 overflow-y-auto flex flex-col gap-1.5 text-xs pr-1 font-sans">
-                    <div class="text-gray-500 italic text-[11px]">¡Bienvenido al mapa plano neón! Escribe un mensaje abajo.</div>
+                    <div class="text-gray-500 italic text-[11px]">¡Bienvenido a Neo Players! Presiona <kbd class="px-1 border border-gray-600 rounded bg-black/40 text-cyan-300">ESC</kbd> para pausar.</div>
                 </div>
-                <!-- Formulario de envio -->
                 <form id="chatForm" class="flex gap-2 mt-1">
                     <input type="text" id="chatInput" maxlength="60" autocomplete="off" placeholder="Escribe tu mensaje..." 
                         class="flex-1 bg-black/60 border border-gray-700 focus:border-cyan-400 text-xs rounded-lg px-3 py-2 text-white outline-none">
@@ -176,43 +221,43 @@
                 </form>
             </div>
 
-            <!-- Ayuda de Controles (Esquina Inferior Derecha) -->
-            <div class="hidden md:flex flex-col gap-1 text-[11px] text-gray-400 bg-black/60 backdrop-blur-sm p-3 rounded-xl border border-gray-800 text-right">
+            <!-- Ayuda de Controles -->
+            <div class="hidden md:flex flex-col gap-1 text-[11px] text-gray-400 bg-black/70 backdrop-blur-sm p-3 rounded-xl border border-gray-800 text-right">
                 <p><span class="text-cyan-300 font-bold">A / D</span> o <span class="text-cyan-300 font-bold">← / →</span> Moverse</p>
                 <p><span class="text-cyan-300 font-bold">W / Espacio / ↑</span> Saltar</p>
-                <p><span class="text-cyan-300 font-bold">Físicas:</span> Squish & Stretch Neón</p>
+                <p><span class="text-purple-300 font-bold">ESC</span> Abrir Menú Pausa</p>
             </div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT PRINCIPAL -->
+    <!-- JAVASCRIPT PRINCIPAL OPTIMIZADO -->
     <script>
         /**
-         * LÓGICA DE JUEGO Y MULTIPLAYER WEBRTC (PeerJS)
+         * NEO PLAYERS - ENGINE & MULTIPLAYER (WEBRTC PEERJS)
          */
 
-        // Configuración de Constantes Globales
-        const DEFAULT_GLOBAL_ROOM = "neon-mario-2d-global-hub-2026";
+        const DEFAULT_GLOBAL_ROOM = "neo-players-global-hub";
         const GRAVITY = 0.65;
         const FRICTION = 0.84;
         const ACCELERATION = 0.95;
         const JUMP_FORCE = -14;
         const PLAYER_SIZE = 36;
-        const FLOOR_HEIGHT = 120; // Distancia desde el fondo del viewport
+        const FLOOR_HEIGHT = 120;
 
-        // Estado del Juego Local
+        // Estado del Juego
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false }); // Optimización de renderizado 2D
 
         let myUsername = "Player_" + Math.floor(Math.random() * 900 + 100);
         let myColor = "#00f3ff";
         let roomID = DEFAULT_GLOBAL_ROOM;
+        let isPaused = false;
         
         let peer = null;
-        let connections = {}; // Guardará objetos de datos peer id => DataConnection
-        let remotePlayers = {}; // id => estado del jugador remoto
+        let connections = {}; 
+        let remotePlayers = {}; 
 
-        // Propiedades de Física y Animación de Resorte (Spring Physics)
+        // Estado del Jugador Local (Físicas de Resorte)
         const localPlayer = {
             id: null,
             x: 200,
@@ -220,29 +265,18 @@
             vx: 0,
             vy: 0,
             isGrounded: false,
-            // Escalas de deformable (Spring Physics - Ley de Hooke)
             scaleX: 1,
             scaleY: 1,
-            targetScaleX: 1,
-            targetScaleY: 1,
             springStiffness: 0.15,
             springDamping: 0.7,
-            // Estela / Trail
             trail: [],
-            // Chat Bubble en el canvas
-            chatBubble: null, // { text: "", expires: timestamp }
+            chatBubble: null,
             color: myColor,
             name: myUsername
         };
 
-        // Estado de Teclas Presionadas
-        const keys = {
-            left: false,
-            right: false,
-            jump: false
-        };
+        const keys = { left: false, right: false, jump: false };
 
-        // Redimensionar Canvas Fluidamente
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -252,50 +286,73 @@
         resizeCanvas();
 
         // ---------------------------------------------------------------------
-        // INICIALIZACIÓN DE SELECCIÓN Y FORMATEO DE USUARIOS
+        // GESTIÓN DE COLORES PERSONALIZADOS Y PERFIL
         // ---------------------------------------------------------------------
 
         const usernameInput = document.getElementById('usernameInput');
         const customColorInput = document.getElementById('customColorInput');
         const ingameColorPicker = document.getElementById('ingameColorPicker');
+        const colorHexDisplay = document.getElementById('colorHexDisplay');
 
-        // Formateo automático: Reemplazar espacios por guiones bajos
+        // Formato de nombre sin espacios
         usernameInput.addEventListener('input', (e) => {
             const start = e.target.selectionStart;
             e.target.value = e.target.value.replace(/\s+/g, '_');
             e.target.setSelectionRange(start, start);
         });
 
-        // Selección de Paleta de Colores
-        const colorOpts = document.querySelectorAll('.color-opt');
-        colorOpts.forEach(btn => {
-            btn.addEventListener('click', () => {
-                colorOpts.forEach(b => b.classList.remove('scale-110', 'border-2', 'border-white'));
-                btn.classList.add('scale-110', 'border-2', 'border-white');
-                myColor = btn.getAttribute('data-color');
-                customColorInput.value = myColor;
-                ingameColorPicker.value = myColor;
-                localPlayer.color = myColor;
-                broadcastPlayerState();
-            });
-        });
-
-        customColorInput.addEventListener('input', (e) => {
-            myColor = e.target.value;
-            ingameColorPicker.value = myColor;
+        function updatePlayerColor(newColor) {
+            myColor = newColor.toUpperCase();
             localPlayer.color = myColor;
-            broadcastPlayerState();
-        });
-
-        ingameColorPicker.addEventListener('input', (e) => {
-            myColor = e.target.value;
             customColorInput.value = myColor;
-            localPlayer.color = myColor;
+            ingameColorPicker.value = myColor;
+            colorHexDisplay.textContent = myColor;
             broadcastPlayerState();
-        });
+        }
+
+        customColorInput.addEventListener('input', (e) => updatePlayerColor(e.target.value));
+        ingameColorPicker.addEventListener('input', (e) => updatePlayerColor(e.target.value));
 
         // ---------------------------------------------------------------------
-        // MULTIPLAYER PEERJS (WEBRTC PEER-TO-PEER)
+        // MENÚ DE PAUSA (ESC)
+        // ---------------------------------------------------------------------
+
+        const escapeMenu = document.getElementById('escapeMenu');
+
+        function toggleEscapeMenu(show) {
+            isPaused = (show !== undefined) ? show : escapeMenu.classList.contains('hidden');
+            if (isPaused) {
+                escapeMenu.classList.remove('hidden');
+            } else {
+                escapeMenu.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('resumeGameBtn').addEventListener('click', () => toggleEscapeMenu(false));
+
+        document.getElementById('respawnBtn').addEventListener('click', () => {
+            respawnPlayer();
+            toggleEscapeMenu(false);
+        });
+
+        document.getElementById('backToTitleBtn').addEventListener('click', () => {
+            disconnectPeer();
+            toggleEscapeMenu(false);
+            document.getElementById('gameUI').classList.add('hidden');
+            document.getElementById('loginModal').classList.remove('hidden');
+        });
+
+        function respawnPlayer() {
+            localPlayer.x = Math.random() * (canvas.width - 200) + 100;
+            localPlayer.y = 0;
+            localPlayer.vx = 0;
+            localPlayer.vy = 0;
+            localPlayer.scaleX = 1;
+            localPlayer.scaleY = 1;
+        }
+
+        // ---------------------------------------------------------------------
+        // MULTIPLAYER PEERJS (WEBRTC)
         // ---------------------------------------------------------------------
 
         const statusMsg = document.getElementById('statusMessage');
@@ -305,49 +362,40 @@
             statusMsg.className = isError ? "text-center text-xs text-red-400 font-mono" : "text-center text-xs text-cyan-400 font-mono";
         }
 
-        function initMultiplayer(targetRoom) {
-            setStatus("Conectando al servidor PeerJS...");
+        function disconnectPeer() {
+            if (peer) {
+                peer.destroy();
+                peer = null;
+            }
+            connections = {};
+            remotePlayers = {};
+            updatePlayerCount();
+        }
 
-            // Limpiar peer si existía
-            if (peer) peer.destroy();
+        function initMultiplayer(targetRoom) {
+            disconnectPeer();
+            setStatus("Conectando a red Neo Players P2P...");
 
             roomID = targetRoom || DEFAULT_GLOBAL_ROOM;
-            
-            // Generamos un ID de Peer legible basado en el roomID y un hash aleatorio
             const peerId = `${roomID}-${Math.random().toString(36).substr(2, 9)}`;
             localPlayer.id = peerId;
 
-            // Instancia de PeerJS (Utiliza los servidores STUN públicos predeterminados de PeerJS)
-            peer = new Peer(peerId, {
-                debug: 1
-            });
+            peer = new Peer(peerId, { debug: 1 });
 
-            peer.on('open', (id) => {
-                setStatus("¡Conectado a la Red P2P!");
+            peer.on('open', () => {
+                setStatus("¡Conectado exitosamente!");
                 document.getElementById('loginModal').classList.add('hidden');
                 document.getElementById('gameUI').classList.remove('hidden');
                 document.getElementById('currentRoomDisplay').textContent = roomID;
-
-                // Descubrir y conectar a otros peers si estamos un grupo
-                discoverAndConnectPeers();
+                respawnPlayer();
             });
 
-            // Al recibir conexiones entrantes de otros jugadores
-            peer.on('connection', (conn) => {
-                setupConnection(conn);
-            });
+            peer.on('connection', (conn) => setupConnection(conn));
 
             peer.on('error', (err) => {
-                console.error("Error en PeerJS:", err);
+                console.error("Error PeerJS:", err);
                 setStatus("Error de red: " + err.type, true);
             });
-        }
-
-        // Descubrimiento simulado a través del prefix del roomID usando la API de PeerJS o reconexión mesh directa
-        function discoverAndConnectPeers() {
-            // En una solución PeerJS pura mesh sin servidor central custom, intentamos conectar usando un patrón broadcast simple
-            // O anunciarnos si nos pasan lista. Para este prototipo 0-lag, compartimos conexiones en malla (Full Mesh Topology).
-            // Enviamos un ping a peers conocidos o esperaremos a que nuevos peers se conecten.
         }
 
         function setupConnection(conn) {
@@ -355,7 +403,6 @@
                 connections[conn.peer] = conn;
                 updatePlayerCount();
 
-                // Enviar inmediatamente nuestro estado actual al nuevo peer
                 conn.send({
                     type: 'JOIN',
                     player: {
@@ -368,25 +415,17 @@
                 });
             });
 
-            conn.on('data', (data) => {
-                handleNetworkData(conn.peer, data);
-            });
-
-            conn.on('close', () => {
-                delete connections[conn.peer];
-                delete remotePlayers[conn.peer];
-                updatePlayerCount();
-            });
-
-            conn.on('error', (err) => {
-                console.error("Error en conexión con peer:", err);
-                delete connections[conn.peer];
-                delete remotePlayers[conn.peer];
-                updatePlayerCount();
-            });
+            conn.on('data', (data) => handleNetworkData(conn.peer, data));
+            conn.on('close', () => removePeer(conn.peer));
+            conn.on('error', () => removePeer(conn.peer));
         }
 
-        // Transmitir datos a TODOS los jugadores conectados en la red P2P
+        function removePeer(peerId) {
+            delete connections[peerId];
+            delete remotePlayers[peerId];
+            updatePlayerCount();
+        }
+
         function broadcastData(data) {
             for (let id in connections) {
                 if (connections[id] && connections[id].open) {
@@ -395,7 +434,6 @@
             }
         }
 
-        // Transmitir posición y estado físico (frecuencia alta)
         function broadcastPlayerState() {
             broadcastData({
                 type: 'UPDATE',
@@ -410,7 +448,6 @@
             });
         }
 
-        // Manejar Paquetes Recibidos por la Red P2P
         function handleNetworkData(peerId, data) {
             if (data.type === 'JOIN' || data.type === 'UPDATE') {
                 const info = data.player || data;
@@ -429,13 +466,11 @@
                         chatBubble: null
                     };
 
-                    // Si es nuevo y no estamos conectados en sentido inverso, conectamos (Mesh)
                     if (!connections[peerId]) {
                         const conn = peer.connect(peerId);
                         setupConnection(conn);
                     }
                 } else {
-                    // Interpolación suave para cero lag percibido
                     const p = remotePlayers[peerId];
                     p.name = info.name || p.name;
                     p.color = info.color || p.color;
@@ -461,23 +496,34 @@
             document.getElementById('playerCountDisplay').textContent = `${count} ${count === 1 ? 'Jugador' : 'Jugadores'}`;
         }
 
-        // Eventos de botones de Inicio
-        document.getElementById('joinGlobalBtn').addEventListener('click', () => {
+        // Lógica de botones del lobby
+        function prepareUserData() {
             let val = usernameInput.value.trim().replace(/\s+/g, '_');
             if (!val) val = "Player_" + Math.floor(Math.random() * 899 + 100);
             myUsername = val;
             localPlayer.name = myUsername;
+            localPlayer.color = myColor;
+        }
+
+        document.getElementById('joinGlobalBtn').addEventListener('click', () => {
+            prepareUserData();
             initMultiplayer(DEFAULT_GLOBAL_ROOM);
         });
 
         document.getElementById('createRoomBtn').addEventListener('click', () => {
-            let val = usernameInput.value.trim().replace(/\s+/g, '_');
-            if (!val) val = "Player_" + Math.floor(Math.random() * 899 + 100);
-            myUsername = val;
-            localPlayer.name = myUsername;
-
+            prepareUserData();
             const customRoom = document.getElementById('roomInput').value.trim() || "sala-" + Math.floor(Math.random()*8999 + 1000);
             initMultiplayer(customRoom);
+        });
+
+        document.getElementById('joinPrivateBtn').addEventListener('click', () => {
+            prepareUserData();
+            const roomToJoin = document.getElementById('roomInput').value.trim();
+            if (!roomToJoin) {
+                setStatus("Ingresa un código de sala válido.", true);
+                return;
+            }
+            initMultiplayer(roomToJoin);
         });
 
         document.getElementById('copyRoomBtn').addEventListener('click', () => {
@@ -494,13 +540,17 @@
         });
 
         // ---------------------------------------------------------------------
-        // CONTROLES DE TECLADO Y TECLAS
+        // CONTROLES DE TECLADO Y EVENTO ESCAPE
         // ---------------------------------------------------------------------
 
         window.addEventListener('keydown', (e) => {
-            // Evitar mover al personaje si se está escribiendo en el chat
+            if (e.code === 'Escape') {
+                toggleEscapeMenu();
+                return;
+            }
+
             if (document.activeElement === document.getElementById('chatInput') || 
-                document.activeElement === usernameInput) {
+                document.activeElement === usernameInput || isPaused) {
                 return;
             }
 
@@ -523,32 +573,26 @@
         function performJump() {
             localPlayer.vy = JUMP_FORCE;
             localPlayer.isGrounded = false;
-            
-            // Físicas de Resorte: Deformación Vertical al Saltar (Stretch)
             localPlayer.scaleX = 0.65;
             localPlayer.scaleY = 1.45;
         }
 
         // ---------------------------------------------------------------------
-        // MOTOR FÍSICO (SPRING PHYSICS + INERCIA + TEORÍA DE HOOKE)
+        // MOTOR FÍSICO (SPRING PHYSICS)
         // ---------------------------------------------------------------------
 
         function updatePhysics() {
-            // Aceleración Horizontal
+            if (isPaused) return;
+
             if (keys.left) localPlayer.vx -= ACCELERATION;
             if (keys.right) localPlayer.vx += ACCELERATION;
 
-            // Fricción Suave
             localPlayer.vx *= FRICTION;
-
-            // Gravedad
             localPlayer.vy += GRAVITY;
 
-            // Aplicar Movimiento
             localPlayer.x += localPlayer.vx;
             localPlayer.y += localPlayer.vy;
 
-            // Límites Horizontales (Pantalla Infinita o Bordes)
             if (localPlayer.x < 0) {
                 localPlayer.x = 0;
                 localPlayer.vx = 0;
@@ -557,17 +601,13 @@
                 localPlayer.vx = 0;
             }
 
-            // Colisión con el Suelo Neón
             const floorY = canvas.height - FLOOR_HEIGHT - PLAYER_SIZE;
             if (localPlayer.y >= floorY) {
-                // Si aterrizamos este frame (caíamos a cierta velocidad)
                 if (!localPlayer.isGrounded && localPlayer.vy > 2) {
-                    // Físicas de Resorte: Aplastamiento al impactar (Squish)
                     const impactForce = Math.min(localPlayer.vy * 0.03, 0.45);
                     localPlayer.scaleX = 1 + impactForce * 1.2;
                     localPlayer.scaleY = 1 - impactForce * 0.8;
                 }
-
                 localPlayer.y = floorY;
                 localPlayer.vy = 0;
                 localPlayer.isGrounded = true;
@@ -575,70 +615,56 @@
                 localPlayer.isGrounded = false;
             }
 
-            // SIMULACIÓN DE RESORTE (Ley de Hooke para restablecer escala a 1,1)
-            // ax = -stiffness * (current - target) - damping * velocity
-            const forceX = (1 - localPlayer.scaleX) * localPlayer.springStiffness;
-            const forceY = (1 - localPlayer.scaleY) * localPlayer.springStiffness;
+            // Restauración Spring Phys (Hooke)
+            localPlayer.scaleX += (1 - localPlayer.scaleX) * localPlayer.springStiffness;
+            localPlayer.scaleY += (1 - localPlayer.scaleY) * localPlayer.springStiffness;
 
-            localPlayer.scaleX += forceX;
-            localPlayer.scaleY += forceY;
-
-            // Registrar Estela (Trail Effect)
+            // Estela
             localPlayer.trail.push({ x: localPlayer.x, y: localPlayer.y, alpha: 0.6 });
             if (localPlayer.trail.length > 8) localPlayer.trail.shift();
-
-            // Actualizar trail alpha
             localPlayer.trail.forEach(t => t.alpha -= 0.07);
 
-            // Interpolación de Posición de Jugadores Remotos
+            // Interpolación de remotos
             for (let id in remotePlayers) {
                 const rp = remotePlayers[id];
-                rp.x += (rp.targetX - rp.x) * 0.3; // Lerp suave
+                rp.x += (rp.targetX - rp.x) * 0.3;
                 rp.y += (rp.targetY - rp.y) * 0.3;
                 
-                // Trail del jugador remoto
                 rp.trail.push({ x: rp.x, y: rp.y, alpha: 0.6 });
                 if (rp.trail.length > 8) rp.trail.shift();
                 rp.trail.forEach(t => t.alpha -= 0.07);
             }
 
-            // Transmitir a la red P2P (Optimizado)
             if (peer && peer.open) {
                 broadcastPlayerState();
             }
         }
 
         // ---------------------------------------------------------------------
-        // RENDERIZADO GRÁFICO NEÓN Y MAPA
+        // RENDERIZADO OPTIMIZADO
         // ---------------------------------------------------------------------
 
         function drawMap() {
             const floorY = canvas.height - FLOOR_HEIGHT;
 
-            // Dibujar Cuadrícula de Fondo Futurista (Grid Cyberpunk)
-            ctx.save();
+            // Cuadrícula Futurista
             ctx.strokeStyle = "rgba(0, 243, 255, 0.04)";
             ctx.lineWidth = 1;
+            ctx.beginPath();
 
             const gridSize = 40;
             for (let x = 0; x < canvas.width; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, canvas.height);
-                ctx.stroke();
+                ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height);
             }
             for (let y = 0; y < canvas.height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(canvas.width, y);
-                ctx.stroke();
+                ctx.moveTo(0, y); ctx.lineTo(canvas.width, y);
             }
-            ctx.restore();
+            ctx.stroke();
 
-            // Dibujar Suelo Plano Neón Principal
+            // Suelo Neón Principal
             ctx.save();
             ctx.shadowColor = "#00f3ff";
-            ctx.shadowBlur = 20;
+            ctx.shadowBlur = 18;
             ctx.strokeStyle = "#00f3ff";
             ctx.lineWidth = 4;
 
@@ -647,10 +673,9 @@
             ctx.lineTo(canvas.width, floorY);
             ctx.stroke();
 
-            // Relleno inferior tenue
             const grad = ctx.createLinearGradient(0, floorY, 0, canvas.height);
-            grad.addColorStop(0, "rgba(0, 243, 255, 0.15)");
-            grad.addColorStop(1, "rgba(0, 0, 0, 0.9)");
+            grad.addColorStop(0, "rgba(0, 243, 255, 0.12)");
+            grad.addColorStop(1, "rgba(3, 3, 5, 0.95)");
             ctx.fillStyle = grad;
             ctx.fillRect(0, floorY, canvas.width, FLOOR_HEIGHT);
 
@@ -660,18 +685,18 @@
         function drawCubePlayer(p, isLocal = false) {
             ctx.save();
 
-            // 1. Dibujar Estela (Trail)
+            // Estela
             p.trail.forEach((t) => {
                 if (t.alpha > 0) {
                     ctx.save();
-                    ctx.globalAlpha = t.alpha * 0.4;
+                    ctx.globalAlpha = t.alpha * 0.35;
                     ctx.fillStyle = p.color;
                     ctx.fillRect(t.x, t.y, PLAYER_SIZE, PLAYER_SIZE);
                     ctx.restore();
                 }
             });
 
-            // 2. Transformaciones de Resorte (Squish & Stretch desde el centro base)
+            // Resorte
             const centerX = p.x + PLAYER_SIZE / 2;
             const bottomY = p.y + PLAYER_SIZE;
 
@@ -679,38 +704,35 @@
             ctx.scale(p.scaleX || 1, p.scaleY || 1);
             ctx.translate(-PLAYER_SIZE / 2, -PLAYER_SIZE);
 
-            // 3. Resplandor / Glowing Neón del Cubo
+            // Neón
             ctx.shadowColor = p.color;
-            ctx.shadowBlur = isLocal ? 25 : 15;
+            ctx.shadowBlur = isLocal ? 22 : 12;
             ctx.fillStyle = p.color;
             ctx.strokeStyle = "#ffffff";
             ctx.lineWidth = 2;
 
-            // Dibujar Cubo Neón con Bordes Suaves
-            const radius = 6;
             ctx.beginPath();
-            ctx.roundRect(0, 0, PLAYER_SIZE, PLAYER_SIZE, radius);
+            ctx.roundRect(0, 0, PLAYER_SIZE, PLAYER_SIZE, 6);
             ctx.fill();
             ctx.stroke();
 
-            // Detalles Internos Estilo Futurista Mario Block
             ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
             ctx.lineWidth = 1.5;
             ctx.strokeRect(6, 6, PLAYER_SIZE - 12, PLAYER_SIZE - 12);
 
             ctx.restore();
 
-            // 4. Nombre Neón Flotante sobre el Cubo
+            // Nombre
             ctx.save();
             ctx.font = "bold 12px 'Orbitron', sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffffff";
             ctx.shadowColor = p.color;
-            ctx.shadowBlur = 8;
+            ctx.shadowBlur = 6;
             ctx.fillText(p.name, p.x + PLAYER_SIZE / 2, p.y - 12);
             ctx.restore();
 
-            // 5. Burbuja de Chat Flotante
+            // Chat Bubble
             if (p.chatBubble && Date.now() < p.chatBubble.expires) {
                 drawChatBubble(p.x + PLAYER_SIZE / 2, p.y - 32, p.chatBubble.text, p.color);
             }
@@ -726,19 +748,17 @@
             const bx = x - bw / 2;
             const by = y - bh;
 
-            // Fondo Burbuja
-            ctx.fillStyle = "rgba(5, 7, 15, 0.9)";
+            ctx.fillStyle = "rgba(3, 5, 12, 0.92)";
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.5;
             ctx.shadowColor = color;
-            ctx.shadowBlur = 10;
+            ctx.shadowBlur = 8;
 
             ctx.beginPath();
             ctx.roundRect(bx, by, bw, bh, 6);
             ctx.fill();
             ctx.stroke();
 
-            // Texto
             ctx.fillStyle = "#ffffff";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
@@ -748,28 +768,21 @@
         }
 
         // ---------------------------------------------------------------------
-        // CHAT DE TEXTO Y MENSAJES
+        // CHAT DE TEXTO
         // ---------------------------------------------------------------------
 
         const chatForm = document.getElementById('chatForm');
         const chatInput = document.getElementById('chatInput');
-        const chatMessages = document.getElementById('chatMessages') || document.getElementById('chat-messages');
+        const chatMessages = document.getElementById('chat-messages');
 
         chatForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const msg = chatInput.value.trim();
             if (!msg) return;
 
-            // Burbuja propia
-            localPlayer.chatBubble = {
-                text: msg,
-                expires: Date.now() + 4500
-            };
-
-            // Mostrar en caja local
+            localPlayer.chatBubble = { text: msg, expires: Date.now() + 4500 };
             addChatMessage(localPlayer.name, msg, localPlayer.color);
 
-            // Transmitir por P2P
             broadcastData({
                 type: 'CHAT',
                 name: localPlayer.name,
@@ -778,7 +791,7 @@
             });
 
             chatInput.value = '';
-            chatInput.blur(); // Devolver foco al juego
+            chatInput.blur();
         });
 
         function addChatMessage(author, message, color) {
@@ -790,44 +803,32 @@
         }
 
         function escapeHtml(text) {
-            return text.replace(/[&<"']/g, (m) => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '"': '&quot;',
-                "'": '&#039;'
-            }[m]));
+            return text.replace(/[&<"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '"': '&quot;', "'": '&#039;' }[m]));
         }
 
         // ---------------------------------------------------------------------
-        // BUCLE PRINCIPAL DE JUEGO (GAME LOOP)
+        // GAME LOOP
         // ---------------------------------------------------------------------
 
         function gameLoop() {
-            // Limpiar Canvas
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#030305";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Actualizar Físicas
             updatePhysics();
-
-            // Dibujar Mapa
             drawMap();
 
-            // Dibujar Jugadores Remotos
             for (let id in remotePlayers) {
                 drawCubePlayer(remotePlayers[id], false);
             }
 
-            // Dibujar Jugador Local
             drawCubePlayer(localPlayer, true);
 
             requestAnimationFrame(gameLoop);
         }
 
-        // Iniciar bucle en carga
         window.onload = () => {
             gameLoop();
         };
-
     </script>
 </body>
 </html>
