@@ -8,80 +8,68 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- PeerJS CDN para WebRTC P2P -->
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts: Fuentes Redondas Minimalistas + Fuente de Consola -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
 
     <style>
         body {
-            font-family: 'Rajdhani', sans-serif;
-            background-color: #030305;
+            font-family: 'Outfit', sans-serif;
+            background-color: #050508;
             color: #ffffff;
             overflow: hidden;
             user-select: none;
         }
-        h1, h2, h3, .font-orbitron {
-            font-family: 'Orbitron', sans-serif;
+        .font-console {
+            font-family: 'Fira Code', monospace;
         }
         
         /* Glassmorphism & Neon Borders */
         .glass-panel {
-            background: rgba(10, 12, 22, 0.82);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(0, 243, 255, 0.2);
+            background: rgba(8, 10, 20, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 243, 255, 0.25);
         }
         .neon-border-cyan {
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.25), inset 0 0 15px rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.2), inset 0 0 15px rgba(0, 243, 255, 0.08);
             border: 1px solid rgba(0, 243, 255, 0.6);
         }
         .neon-border-purple {
-            box-shadow: 0 0 25px rgba(176, 38, 255, 0.25), inset 0 0 15px rgba(176, 38, 255, 0.1);
+            box-shadow: 0 0 30px rgba(176, 38, 255, 0.2), inset 0 0 15px rgba(176, 38, 255, 0.08);
             border: 1px solid rgba(176, 38, 255, 0.6);
         }
         .neon-border-gold {
-            box-shadow: 0 0 25px rgba(255, 215, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.15);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.25), inset 0 0 15px rgba(255, 215, 0, 0.1);
             border: 1px solid rgba(255, 215, 0, 0.7);
         }
         .neon-text-cyan {
-            text-shadow: 0 0 10px #00f3ff, 0 0 25px rgba(0, 243, 255, 0.6);
+            text-shadow: 0 0 10px #00f3ff, 0 0 20px rgba(0, 243, 255, 0.6);
         }
         .neon-text-purple {
-            text-shadow: 0 0 10px #b026ff, 0 0 25px rgba(176, 38, 255, 0.6);
+            text-shadow: 0 0 10px #b026ff, 0 0 20px rgba(176, 38, 255, 0.6);
         }
         .neon-text-gold {
-            text-shadow: 0 0 10px #ffd700, 0 0 25px rgba(255, 215, 0, 0.6);
+            text-shadow: 0 0 10px #ffd700, 0 0 20px rgba(255, 215, 0, 0.6);
         }
 
         /* Input Custom Styling */
-        input[type="color"]::-webkit-color-swatch-wrapper {
-            padding: 0;
-        }
-        input[type="color"]::-webkit-color-swatch {
-            border: none;
-            border-radius: 0.5rem;
-        }
+        input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+        input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0.5rem; }
 
         /* Custom Scrollbar */
-        #chat-messages::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
-            width: 4px;
-        }
-        #chat-messages::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.3);
-        }
-        #chat-messages::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
-            background: #00f3ff;
-            border-radius: 2px;
-        }
+        #chat-messages::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar { width: 4px; }
+        #chat-messages::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.4); }
+        #chat-messages::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb { background: #00f3ff; border-radius: 4px; }
 
         /* Canvas Style */
         #gameCanvas {
             display: block;
             width: 100vw;
             height: 100vh;
-            background: radial-gradient(circle at center, #0b0d19 0%, #030305 100%);
+            background: radial-gradient(circle at center, #0b0d1a 0%, #050508 100%);
         }
 
-        /* Shutter Curtain Overlay */
+        /* Shutter Curtain Overlay (Empiezan Cerradas) */
         .shutter-curtain {
             position: fixed;
             left: 0;
@@ -92,40 +80,45 @@
             transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
             pointer-events: none;
         }
-        #shutterTop { top: 0; transform: translateY(-100%); }
-        #shutterBottom { bottom: 0; transform: translateY(100%); }
+        #shutterTop { top: 0; transform: translateY(0%); }
+        #shutterBottom { bottom: 0; transform: translateY(0%); }
         
-        .shutter-active #shutterTop { transform: translateY(0%); }
-        .shutter-active #shutterBottom { transform: translateY(0%); }
+        .shutter-open #shutterTop { transform: translateY(-100%); }
+        .shutter-open #shutterBottom { transform: translateY(100%); }
+
+        /* Spring Modal Animations */
+        .spring-modal {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+        }
     </style>
 </head>
-<body class="w-screen h-screen relative bg-black">
+<body class="w-screen h-screen relative bg-[#050508]">
 
     <!-- CANVAS DE JUEGO -->
     <canvas id="gameCanvas"></canvas>
 
-    <!-- SHUTTER CURTAINS DE CONTEO/INICIO -->
+    <!-- SHUTTER CURTAINS DE CONTEO/INICIO (Inicialmente Cerradas) -->
     <div id="shutterTop" class="shutter-curtain border-b-2 border-cyan-400"></div>
     <div id="shutterBottom" class="shutter-curtain border-t-2 border-cyan-400"></div>
 
     <!-- CONTEO DE 5 SEGUNDOS -->
     <div id="countdownOverlay" class="hidden fixed inset-0 z-[110] flex flex-col items-center justify-center pointer-events-none">
-        <h1 id="countdownText" class="text-9xl font-black text-cyan-400 font-orbitron neon-text-cyan animate-pulse">5</h1>
-        <p id="countdownSub" class="text-xl text-purple-300 font-orbitron tracking-widest mt-4">PREPARADOS...</p>
+        <h1 id="countdownText" class="text-9xl font-black text-cyan-400 font-console neon-text-cyan animate-pulse">5</h1>
+        <p id="countdownSub" class="text-xl text-purple-300 font-console tracking-widest mt-4">PREPARADOS...</p>
     </div>
 
     <!-- 1. PANTALLA DE TITULO / LOGIN -->
     <div id="loginModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md overflow-y-auto">
-        <div class="max-w-2xl w-full glass-panel p-6 sm:p-8 rounded-3xl neon-border-cyan flex flex-col gap-6 relative shadow-2xl my-auto">
+        <div class="max-w-2xl w-full glass-panel p-6 sm:p-8 rounded-3xl neon-border-cyan flex flex-col gap-6 relative shadow-2xl my-auto spring-modal">
             
             <div class="text-center">
                 <h1 class="text-4xl sm:text-5xl font-black text-cyan-400 tracking-wider neon-text-cyan">NEO PLAYERS</h1>
-                <p class="text-xs text-purple-400 mt-1 uppercase tracking-widest font-semibold">Plataforma P2P WebRTC 2D Multiplayer</p>
+                <p class="text-xs text-purple-400 mt-1 uppercase tracking-widest font-semibold font-console">P2P MULTIPLAYER 2D ENGINE</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Perfil -->
-                <div class="bg-black/50 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
+                <div class="bg-black/60 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
                     <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-cyan-400"></span> Perfil de Jugador
                     </h3>
@@ -133,146 +126,153 @@
                     <div>
                         <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-1">Nombre de Usuario</label>
                         <input type="text" id="usernameInput" maxlength="15" placeholder="Tu_Nombre" 
-                            class="w-full bg-[#050711] border border-cyan-500/40 rounded-xl px-4 py-2.5 text-cyan-200 focus:outline-none focus:border-cyan-400 font-orbitron text-sm">
-                        <p class="text-[10px] text-gray-500 mt-1">* Sin espacios (auto convertidos a _)</p>
+                            class="w-full bg-[#070914] border border-cyan-500/40 rounded-xl px-4 py-2.5 text-cyan-200 focus:outline-none focus:border-cyan-400 font-console text-sm">
+                        <p class="text-[10px] text-gray-500 mt-1">* Espacios convertidos automáticamente a _</p>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-2">Color del Cubo</label>
-                        <div class="flex items-center gap-3 bg-[#050711] p-2.5 rounded-xl border border-cyan-500/40">
-                            <input type="color" id="customColorInput" value="#00f3ff" class="w-12 h-10 rounded-lg bg-transparent border-0 cursor-pointer shadow-md">
+                        <label class="block text-[11px] text-gray-400 font-semibold uppercase mb-2">Color Neón</label>
+                        <div class="flex items-center gap-3 bg-[#070914] p-2.5 rounded-xl border border-cyan-500/40">
+                            <input type="color" id="customColorInput" value="#00F3FF" class="w-12 h-10 rounded-lg bg-transparent border-0 cursor-pointer shadow-md">
                             <div class="flex flex-col">
-                                <span id="colorHexDisplay" class="font-mono text-xs text-cyan-300 font-bold">#00F3FF</span>
-                                <span class="text-[10px] text-gray-500">Tono Neón</span>
+                                <span id="colorHexDisplay" class="font-console text-xs text-cyan-300 font-bold">#00F3FF</span>
+                                <span class="text-[10px] text-gray-500">Selector Personalizado</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Salas -->
-                <div class="bg-black/50 p-5 rounded-2xl border border-gray-800 flex flex-col gap-4">
+                <div class="bg-black/60 p-5 rounded-2xl border border-gray-800 flex flex-col justify-between gap-4">
                     <h3 class="text-xs font-bold text-purple-300 uppercase tracking-widest flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-purple-400"></span> Conexión & Salas
                     </h3>
 
-                    <button id="joinGlobalBtn" class="w-full bg-cyan-500/10 border border-cyan-400 hover:bg-cyan-500/30 text-cyan-300 py-3 px-4 rounded-xl font-orbitron font-bold text-xs tracking-wider transition-all flex items-center justify-between shadow-lg">
-                        <span>SERVER GLOBAL</span>
-                        <span class="text-[10px] bg-cyan-400/20 px-2 py-0.5 rounded text-cyan-200 font-mono">GLOBAL</span>
+                    <!-- Botón Servidor Global -->
+                    <button id="joinGlobalBtn" class="w-full bg-cyan-500/10 border border-cyan-400 hover:bg-cyan-500/30 text-cyan-300 py-3 px-4 rounded-xl font-bold text-xs tracking-wider transition-all flex items-center justify-between shadow-lg">
+                        <span>SERVIDOR GLOBAL</span>
+                        <span class="text-[10px] bg-cyan-400/20 px-2 py-0.5 rounded text-cyan-200 font-console">GLOBAL</span>
                     </button>
 
-                    <div class="relative flex py-0.5 items-center">
-                        <div class="flex-grow border-t border-gray-800"></div>
-                        <span class="flex-shrink mx-2 text-[10px] text-gray-500 uppercase font-semibold">Salas de 3 Dígitos</span>
-                        <div class="flex-grow border-t border-gray-800"></div>
-                    </div>
+                    <!-- Separación Visual Prominente para Crear Sala -->
+                    <div class="my-1 border-t border-gray-800/80"></div>
+                    
+                    <button id="createRoomBtn" class="w-full bg-purple-600/30 border border-purple-400 hover:bg-purple-600/50 text-purple-200 py-3 px-4 rounded-xl font-bold text-xs tracking-wider transition-all shadow-lg neon-border-purple flex items-center justify-center gap-2">
+                        <span>CREAR NUEVA SALA</span>
+                    </button>
 
-                    <div class="flex flex-col gap-2">
-                        <input type="text" id="roomInput" maxlength="3" placeholder="Código (ej. A7X)" 
-                            class="w-full bg-[#050711] border border-gray-700 rounded-xl px-3.5 py-2 text-center text-cyan-300 tracking-widest text-base font-orbitron uppercase focus:outline-none focus:border-purple-400">
-                        
-                        <div class="grid grid-cols-2 gap-2">
-                            <button id="createRoomBtn" class="bg-purple-600/20 border border-purple-500 hover:bg-purple-600/40 text-purple-200 py-2.5 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
-                                Crear Sala (3 Digits)
-                            </button>
-                            <button id="joinPrivateBtn" class="bg-gray-800/40 border border-gray-600 hover:bg-gray-700/40 text-gray-200 py-2.5 rounded-xl font-orbitron font-semibold text-[11px] tracking-wider transition-all">
-                                Unirse con Código
-                            </button>
-                        </div>
+                    <div class="my-1 border-t border-gray-800/80"></div>
+
+                    <!-- Unirse con Código -->
+                    <div class="flex gap-2">
+                        <input type="text" id="roomInput" maxlength="3" placeholder="A7X" 
+                            class="w-28 bg-[#070914] border border-gray-700 rounded-xl px-3 py-2 text-center text-cyan-300 tracking-widest text-base font-console uppercase focus:outline-none focus:border-purple-400">
+                        <button id="joinPrivateBtn" class="flex-1 bg-gray-800/60 border border-gray-600 hover:bg-gray-700/60 text-gray-200 py-2 px-3 rounded-xl font-semibold text-[11px] tracking-wider transition-all">
+                            Unirse con Código
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <div id="statusMessage" class="text-center text-xs text-cyan-400 min-h-[16px] font-mono"></div>
+            <div id="statusMessage" class="text-center text-xs text-cyan-400 min-h-[16px] font-console"></div>
         </div>
     </div>
 
-    <!-- 2. PRE-LOBBY / WAITING ROOM (ANTES DE INICIAR) -->
+    <!-- 2. PRE-LOBBY / WAITING ROOM -->
     <div id="waitingRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md overflow-y-auto">
-        <div class="max-w-3xl w-full glass-panel p-6 rounded-3xl neon-border-purple flex flex-col gap-6 relative shadow-2xl my-auto">
+        <div class="max-w-3xl w-full glass-panel p-6 rounded-3xl neon-border-purple flex flex-col gap-6 relative shadow-2xl my-auto spring-modal">
             
             <!-- Room Info Header -->
             <div class="flex flex-wrap items-center justify-between border-b border-gray-800 pb-4 gap-4">
                 <div>
-                    <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">Código de Sala</span>
-                    <div class="flex items-center gap-3 mt-1">
-                        <h2 id="lobbyRoomCode" class="text-3xl font-black text-purple-400 font-orbitron neon-text-purple tracking-widest">---</h2>
-                        <button id="copyLobbyCodeBtn" class="bg-purple-950/80 hover:bg-purple-800 border border-purple-500/40 text-purple-200 text-xs px-3 py-1.5 rounded-lg transition-colors font-orbitron">
+                    <span class="text-[10px] text-gray-400 uppercase tracking-widest font-bold">CÓDIGO DE SALA (3 DÍGITOS)</span>
+                    <div class="flex items-center gap-4 mt-1">
+                        <h2 id="lobbyRoomCode" class="text-4xl font-black text-purple-400 font-console neon-text-purple tracking-widest">---</h2>
+                        <button id="copyLobbyCodeBtn" class="bg-purple-950/80 hover:bg-purple-800 border border-purple-500/40 text-purple-200 text-xs px-3 py-1.5 rounded-lg transition-colors font-console">
                             Copiar Código
                         </button>
                     </div>
                 </div>
                 <div class="text-right">
-                    <span id="hostStatusBadge" class="bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold">
-                        Esperando Host...
+                    <span id="hostStatusBadge" class="bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3.5 py-1.5 rounded-full font-bold">
+                        Cargando...
                     </span>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Connected Players List -->
-                <div class="bg-black/50 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
+                <div class="bg-black/60 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
                     <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-widest flex items-center justify-between">
                         <span>Jugadores Conectados</span>
-                        <span id="lobbyPlayerCount" class="text-purple-400 font-mono">1/8</span>
+                        <span id="lobbyPlayerCount" class="text-purple-400 font-console">1/8</span>
                     </h3>
-                    <div id="lobbyPlayerList" class="custom-scroll h-48 overflow-y-auto flex flex-col gap-2 pr-1">
-                        <!-- Dynamic list items -->
+                    <div id="lobbyPlayerList" class="custom-scroll h-52 overflow-y-auto flex flex-col gap-2 pr-1">
+                        <!-- Items dinámicos -->
                     </div>
                 </div>
 
-                <!-- Game Mode Selection (Admin Only / Viewable by all) -->
-                <div class="bg-black/50 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
+                <!-- Configuración de Modo de Juego (Solo Visión para Clientes / Controles para Host) -->
+                <div class="bg-black/60 p-4 rounded-2xl border border-gray-800 flex flex-col gap-3">
                     <h3 class="text-xs font-bold text-purple-300 uppercase tracking-widest">
-                        Modo de Juego Seleccionado
+                        Modo de Juego
                     </h3>
 
-                    <div id="modeSelectionContainer" class="flex flex-col gap-2">
-                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-950/20 flex items-center gap-3 transition-all hover:bg-cyan-900/30">
+                    <!-- Opciones de Admin (Solo renderizadas/visibles para el Host) -->
+                    <div id="adminModeSelector" class="hidden flex flex-col gap-2">
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-cyan-500/40 bg-cyan-950/20 flex items-center gap-3 transition-all">
                             <input type="radio" name="gameMode" value="playground" checked class="accent-cyan-400">
                             <div>
-                                <p class="text-xs font-orbitron font-bold text-cyan-300">1. Playground Vacío</p>
+                                <p class="text-xs font-bold text-cyan-300">1. Playground Vacío</p>
                                 <p class="text-[10px] text-gray-400">Mapa plano sin riesgos para practicar y chatear.</p>
                             </div>
                         </label>
 
-                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-purple-900/20">
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all">
                             <input type="radio" name="gameMode" value="race_classic" class="accent-purple-400">
                             <div>
-                                <p class="text-xs font-orbitron font-bold text-purple-300">2. Carrera Clásica</p>
+                                <p class="text-xs font-bold text-purple-300">2. Carrera Clásica</p>
                                 <p class="text-[10px] text-gray-400">Obstáculos, nitro por velocidad recta y checkpoints.</p>
                             </div>
                         </label>
 
-                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-red-900/20">
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all">
                             <input type="radio" name="gameMode" value="race_mortal" class="accent-red-400">
                             <div>
-                                <p class="text-xs font-orbitron font-bold text-red-400">3. Carrera Mortal</p>
-                                <p class="text-[10px] text-gray-400">Sin checkpoints ni reaparición. Modo espectador al morir.</p>
+                                <p class="text-xs font-bold text-red-400">3. Carrera Mortal</p>
+                                <p class="text-[10px] text-gray-400">Sin checkpoints ni revivir. Espectador al morir.</p>
                             </div>
                         </label>
 
-                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all hover:bg-amber-900/20">
+                        <label class="mode-card cursor-pointer p-2.5 rounded-xl border border-gray-800 bg-black/40 flex items-center gap-3 transition-all">
                             <input type="radio" name="gameMode" value="race_endless" class="accent-amber-400">
                             <div>
-                                <p class="text-xs font-orbitron font-bold text-amber-400">4. Carrera Mortal ENDLESS</p>
+                                <p class="text-xs font-bold text-amber-400">4. Carrera Mortal ENDLESS</p>
                                 <p class="text-[10px] text-gray-400">Pista infinita procedimental. Sobrevive más tiempo.</p>
                             </div>
                         </label>
+                    </div>
+
+                    <!-- Vista para Clientes (NO Admin) -->
+                    <div id="clientModeViewer" class="flex flex-col gap-3 justify-center h-full items-center text-center p-4">
+                        <span class="text-xs text-gray-400">Modo Seleccionado por el Admin:</span>
+                        <h4 id="clientSelectedModeText" class="text-lg font-black text-cyan-300 font-console uppercase neon-text-cyan">1. PLAYGROUND VACÍO</h4>
+                        <p class="text-[11px] text-purple-400 italic">Esperando a que el Host inicie la partida...</p>
                     </div>
                 </div>
             </div>
 
             <!-- Footer Action -->
             <div class="flex items-center justify-between border-t border-gray-800 pt-4">
-                <button id="leaveLobbyBtn" class="bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl font-orbitron text-xs">
+                <button id="leaveLobbyBtn" class="bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 px-4 py-2 rounded-xl text-xs font-semibold">
                     Salir de la Sala
                 </button>
                 
-                <button id="startMatchBtn" class="hidden bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-2.5 rounded-xl font-orbitron font-black text-sm tracking-widest shadow-lg shadow-cyan-500/30 transition-all">
+                <button id="startMatchBtn" class="hidden bg-cyan-500 hover:bg-cyan-400 text-black px-8 py-2.5 rounded-xl font-black text-sm tracking-widest shadow-lg shadow-cyan-500/30 transition-all">
                     ¡INICIAR PARTIDA!
                 </button>
-                <div id="clientWaitingNotice" class="text-xs text-purple-400 font-orbitron italic animate-pulse">
-                    Esperando a que el host inicie...
+                <div id="clientWaitingNotice" class="text-xs text-purple-400 font-console italic animate-pulse">
+                    Conectado como Jugador
                 </div>
             </div>
         </div>
@@ -280,48 +280,44 @@
 
     <!-- 3. MENÚ DE PAUSA (ESC) CON SPRING PHYSICS MOTION -->
     <div id="escapeMenu" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-        <div id="pauseModalBox" class="max-w-xs w-full glass-panel p-6 rounded-2xl neon-border-purple flex flex-col gap-4 text-center shadow-2xl origin-center">
+        <div id="pauseModalBox" class="max-w-xs w-full glass-panel p-6 rounded-2xl neon-border-purple flex flex-col gap-4 text-center shadow-2xl origin-center spring-modal">
             <h2 class="text-xl font-black text-purple-400 neon-text-purple tracking-widest">MENÚ DE PAUSA</h2>
-            <p class="text-[11px] text-gray-400">Elige una opción para continuar</p>
+            <p class="text-[11px] text-gray-400 font-console">PRESIONA ESC PARA CERRAR</p>
 
             <div class="flex flex-col gap-3 mt-2">
-                <button id="resumeGameBtn" class="w-full bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-200 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                <button id="resumeGameBtn" class="w-full bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-200 py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all">
                     Reanudar Juego
                 </button>
-                <button id="respawnBtn" class="w-full bg-purple-500/20 border border-purple-400 hover:bg-purple-500/40 text-purple-200 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                <button id="respawnBtn" class="w-full bg-purple-500/20 border border-purple-400 hover:bg-purple-500/40 text-purple-200 py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all">
                     Reiniciar Personaje
                 </button>
-                <button id="backToTitleBtn" class="w-full bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 py-2.5 rounded-xl font-orbitron font-semibold text-xs tracking-wider transition-all">
+                <button id="backToTitleBtn" class="w-full bg-red-500/20 border border-red-500 hover:bg-red-500/40 text-red-300 py-2.5 rounded-xl font-semibold text-xs tracking-wider transition-all">
                     Volver al Título
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 4. MODAL POST-PARTIDA (GANADORES Y PODIO) -->
+    <!-- 4. MODAL POST-PARTIDA (GANADORES) -->
     <div id="matchResultsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
-        <div class="max-w-md w-full glass-panel p-6 rounded-3xl neon-border-gold flex flex-col gap-5 text-center shadow-2xl">
+        <div class="max-w-md w-full glass-panel p-6 rounded-3xl neon-border-gold flex flex-col gap-5 text-center shadow-2xl spring-modal">
             <h2 class="text-3xl font-black text-yellow-400 neon-text-gold tracking-widest">RESULTADOS</h2>
             
-            <!-- Podium list -->
-            <div id="podiumList" class="flex flex-col gap-3 my-2">
-                <!-- Generated podium elements -->
-            </div>
+            <div id="podiumList" class="flex flex-col gap-3 my-2"></div>
 
-            <!-- Admin Options -->
             <div id="adminResultsControls" class="hidden flex flex-col gap-2 mt-2">
-                <button id="repeatMatchBtn" class="w-full bg-cyan-500 border border-cyan-300 text-black py-2.5 rounded-xl font-orbitron font-bold text-xs tracking-wider hover:bg-cyan-400">
+                <button id="repeatMatchBtn" class="w-full bg-cyan-500 border border-cyan-300 text-black py-2.5 rounded-xl font-bold text-xs tracking-wider hover:bg-cyan-400">
                     Repetir Mismo Modo
                 </button>
-                <button id="changeModeBtn" class="w-full bg-purple-600/30 border border-purple-400 text-purple-200 py-2.5 rounded-xl font-orbitron font-bold text-xs tracking-wider hover:bg-purple-600/50">
+                <button id="changeModeBtn" class="w-full bg-purple-600/30 border border-purple-400 text-purple-200 py-2.5 rounded-xl font-bold text-xs tracking-wider hover:bg-purple-600/50">
                     Volver a Selección de Modo
                 </button>
             </div>
-            <p id="clientResultsNotice" class="text-xs text-gray-400 font-orbitron italic">Esperando decisión del host...</p>
+            <p id="clientResultsNotice" class="text-xs text-gray-400 italic font-console">Esperando decisión del admin...</p>
         </div>
     </div>
 
-    <!-- UI DEL JUEGO IN-GAME (OVERLAYS) -->
+    <!-- UI DEL JUEGO IN-GAME -->
     <div id="gameUI" class="hidden pointer-events-none fixed inset-0 z-40 p-4 flex flex-col justify-between">
         
         <!-- TOP BAR -->
@@ -329,57 +325,58 @@
             <div class="pointer-events-auto glass-panel px-4 py-2 rounded-2xl border border-cyan-500/30 flex items-center gap-3 shadow-lg">
                 <span class="w-2.5 h-2.5 rounded-full bg-green-400 animate-pulse"></span>
                 <div>
-                    <p id="modeBadge" class="text-[9px] text-purple-400 uppercase tracking-widest font-bold">MODO: PLAYGROUND</p>
-                    <p id="currentRoomDisplay" class="text-xs font-mono text-cyan-300 font-bold">---</p>
+                    <p id="modeBadge" class="text-[10px] text-purple-400 font-console font-bold">MODO: PLAYGROUND</p>
+                    <p id="currentRoomDisplay" class="text-xs font-console text-cyan-300 font-bold">SALA: ---</p>
                 </div>
             </div>
 
-            <!-- Speedometer / Nitro Indicator -->
+            <!-- Velocímetro / Nitro -->
             <div id="nitroBarContainer" class="hidden pointer-events-auto glass-panel px-4 py-2 rounded-2xl border border-yellow-500/30 flex flex-col items-center">
-                <span class="text-[9px] text-yellow-400 font-orbitron font-bold tracking-widest">VELOCIDAD NITRO</span>
+                <span class="text-[9px] text-yellow-400 font-console font-bold tracking-widest">VELOCIDAD NITRO</span>
                 <div class="w-32 bg-gray-900 rounded-full h-2 mt-1 border border-yellow-500/30 overflow-hidden">
                     <div id="nitroBarFill" class="bg-gradient-to-r from-yellow-500 to-red-500 h-full w-0 transition-all duration-75"></div>
                 </div>
             </div>
 
-            <!-- Spectator Notice & Ingame Color Picker -->
+            <!-- Avisos y Selector de Color In-Game -->
             <div class="flex items-center gap-3">
-                <div id="spectatorBar" class="hidden pointer-events-auto bg-red-950/80 border border-red-500/50 px-3 py-1.5 rounded-xl text-red-300 text-xs font-orbitron flex items-center gap-2">
+                <div id="spectatorBar" class="hidden pointer-events-auto bg-red-950/80 border border-red-500/50 px-3 py-1.5 rounded-xl text-red-300 text-xs font-console flex items-center gap-2">
                     <span class="animate-ping w-2 h-2 rounded-full bg-red-400"></span>
                     <span>ESPECTANDO: <b id="spectatingTargetName" class="text-white">---</b></span>
                 </div>
 
                 <div class="pointer-events-auto flex items-center gap-2 glass-panel p-2 rounded-2xl border border-cyan-500/30">
-                    <input type="color" id="ingameColorPicker" value="#00f3ff" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
+                    <input type="color" id="ingameColorPicker" value="#00F3FF" class="w-7 h-7 rounded-lg bg-transparent border-0 cursor-pointer">
                 </div>
             </div>
         </div>
 
         <!-- BOTTOM BAR -->
         <div class="flex justify-between items-end w-full gap-4">
-            <!-- Chat Overlay -->
-            <div class="pointer-events-auto w-full max-w-sm glass-panel rounded-2xl border border-cyan-500/30 p-3 flex flex-col gap-2 shadow-2xl">
-                <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex justify-between font-orbitron">
-                    <span>Chat Neo</span>
+            <!-- Chat Overlay Integrado -->
+            <div id="chatBoxContainer" class="pointer-events-auto w-full max-w-sm glass-panel rounded-2xl border border-cyan-500/30 p-3 flex flex-col gap-2 shadow-2xl transition-all">
+                <div class="text-[10px] font-bold text-cyan-400 uppercase tracking-wider flex justify-between font-console">
+                    <span>CONSOLA CHAT (Presiona 'T')</span>
                     <span id="playerCountDisplay" class="text-purple-300">1 Jugador</span>
                 </div>
-                <div id="chat-messages" class="h-28 overflow-y-auto flex flex-col gap-1.5 text-xs pr-1 font-sans">
-                    <div class="text-gray-500 italic text-[11px]">¡Bienvenido a Neo Players! Usa <kbd class="px-1 border border-gray-600 rounded bg-black/40 text-cyan-300">ESC</kbd> para menú de pausa.</div>
+                <div id="chat-messages" class="h-28 overflow-y-auto flex flex-col gap-1.5 text-xs pr-1 font-console">
+                    <div class="text-gray-500 italic text-[11px]">Presiona <kbd class="px-1 border border-cyan-500/40 rounded bg-black/60 text-cyan-300">T</kbd> para escribir en el chat.</div>
                 </div>
-                <form id="chatForm" class="flex gap-2 mt-1">
+                <form id="chatForm" class="flex gap-2 mt-1 hidden">
                     <input type="text" id="chatInput" maxlength="60" autocomplete="off" placeholder="Escribe tu mensaje..." 
-                        class="flex-1 bg-black/60 border border-gray-700 focus:border-cyan-400 text-xs rounded-lg px-3 py-1.5 text-white outline-none">
-                    <button type="submit" class="bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-300 text-xs px-3 py-1.5 rounded-lg font-bold font-orbitron">
+                        class="flex-1 bg-black/80 border border-cyan-400 text-xs rounded-lg px-3 py-1.5 text-cyan-200 outline-none font-console">
+                    <button type="submit" class="bg-cyan-500/20 border border-cyan-400 hover:bg-cyan-500/40 text-cyan-300 text-xs px-3 py-1.5 rounded-lg font-bold font-console">
                         Enviar
                     </button>
                 </form>
             </div>
 
-            <!-- Controls Info -->
-            <div class="hidden md:flex flex-col gap-1 text-[11px] text-gray-400 bg-black/70 backdrop-blur-sm p-3 rounded-xl border border-gray-800 text-right">
+            <!-- Controles Info -->
+            <div class="hidden md:flex flex-col gap-1 text-[11px] text-gray-400 bg-black/70 backdrop-blur-sm p-3 rounded-xl border border-gray-800 text-right font-console">
                 <p><span class="text-cyan-300 font-bold">A / D</span> Moverse</p>
                 <p><span class="text-cyan-300 font-bold">W / Espacio</span> Saltar</p>
-                <p><span class="text-purple-300 font-bold">ESC</span> Pausa (Spring Motion)</p>
+                <p><span class="text-purple-300 font-bold">T</span> Chat de Texto</p>
+                <p><span class="text-purple-300 font-bold">ESC</span> Pausa</p>
             </div>
         </div>
     </div>
@@ -387,7 +384,7 @@
     <!-- JAVASCRIPT ENGINE & P2P MULTIPLAYER -->
     <script>
         /**
-         * NEO PLAYERS ENGINE - ALL GAME MODES, SPRING PHYSICS & WEBRTC
+         * NEO PLAYERS ENGINE - DEFINITIVE VERSION
          */
 
         const GRAVITY = 0.65;
@@ -405,15 +402,14 @@
         let myColor = "#00F3FF";
         let roomID = "";
         let isHost = false;
-        let currentGameMode = "playground"; // playground, race_classic, race_mortal, race_endless
+        let currentGameMode = "playground";
         let matchState = "lobby"; // lobby, countdown, playing, ended
         
         let peer = null;
         let connections = {};
         let remotePlayers = {};
         
-        // Race winners & finish tracking
-        let winnersList = []; // [{id, name, color, time}]
+        let winnersList = [];
         let spectateIndex = 0;
 
         // Local Player State
@@ -437,7 +433,7 @@
             finished: false,
             straightDriveTimer: 0,
             nitroMultiplier: 1.0,
-            distanceTraveled: 0
+            isLateJoiner: false
         };
 
         const keys = { left: false, right: false, jump: false };
@@ -451,8 +447,7 @@
             damping: 0.65
         };
 
-        // Track & Obstacles (Race Modes)
-        let mapPlatforms = []; // [{x, y, w, h, isHazard, isFinish, isCheckpoint}]
+        let mapPlatforms = [];
         let cameraX = 0;
 
         function resizeCanvas() {
@@ -505,7 +500,7 @@
         function setStatus(text, isError = false) {
             const el = document.getElementById('statusMessage');
             el.textContent = text;
-            el.className = isError ? "text-center text-xs text-red-400 font-mono" : "text-center text-xs text-cyan-400 font-mono";
+            el.className = isError ? "text-center text-xs text-red-400 font-console" : "text-center text-xs text-cyan-400 font-console";
         }
 
         function disconnectPeer() {
@@ -520,9 +515,7 @@
             roomID = code.toUpperCase();
             isHost = asHost;
 
-            setStatus("Estableciendo conexión P2P...");
-
-            // Create peer ID
+            setStatus("Conectando red P2P...");
             const peerId = isHost ? `neo-${roomID}-host` : `neo-${roomID}-${Math.random().toString(36).substr(2, 6)}`;
             localPlayer.id = peerId;
 
@@ -533,7 +526,6 @@
                 openWaitingRoomUI();
 
                 if (!isHost) {
-                    // Client connects to Host
                     const hostPeerId = `neo-${roomID}-host`;
                     const conn = peer.connect(hostPeerId);
                     setupConnection(conn);
@@ -543,7 +535,6 @@
             peer.on('connection', (conn) => setupConnection(conn));
 
             peer.on('error', (err) => {
-                console.error("PeerJS Error:", err);
                 if (err.type === 'unavailable-id' && isHost) {
                     setStatus("La sala ya existe. Intenta unirte.", true);
                 } else {
@@ -557,13 +548,11 @@
                 connections[conn.peer] = conn;
                 updateLobbyPlayerList();
 
-                // Send JOIN greeting
                 conn.send({
                     type: 'JOIN',
                     player: { id: localPlayer.id, name: localPlayer.name, color: localPlayer.color }
                 });
 
-                // If host, sync state to new player
                 if (isHost) {
                     conn.send({
                         type: 'HOST_SYNC',
@@ -615,7 +604,7 @@
                     remotePlayers[peerId] = {
                         id: peerId,
                         name: info.name || "Jugador",
-                        color: info.color || "#FF0055",
+                        color: info.color || "#00F3FF",
                         x: info.x || 150,
                         y: info.y || 0,
                         scaleX: 1, scaleY: 1,
@@ -641,10 +630,21 @@
                 }
             } else if (data.type === 'HOST_SYNC') {
                 currentGameMode = data.gameMode;
-                setSelectedRadioMode(currentGameMode);
+                updateModeDisplay(currentGameMode);
+
+                // LATE JOINER HANDLING: Si la partida ya empezó
+                if (data.matchState === 'playing' || data.matchState === 'countdown') {
+                    localPlayer.isLateJoiner = true;
+                    localPlayer.isDead = true; // Entra en modo espectador
+                    document.getElementById('waitingRoomModal').classList.add('hidden');
+                    document.getElementById('gameUI').classList.remove('hidden');
+                    document.getElementById('spectatorBar').classList.remove('hidden');
+                    document.body.classList.add('shutter-open');
+                    matchState = "playing";
+                }
             } else if (data.type === 'MODE_CHANGE') {
                 currentGameMode = data.gameMode;
-                setSelectedRadioMode(currentGameMode);
+                updateModeDisplay(currentGameMode);
             } else if (data.type === 'START_COUNTDOWN') {
                 startMatchCountdownSequence(data.seed);
             } else if (data.type === 'PLAYER_FINISHED') {
@@ -658,7 +658,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // PRE-LOBBY & GAME MODE MANAGEMENT
+        // PRE-LOBBY & ADMIN vs CLIENT ROLES
         // ---------------------------------------------------------------------
 
         function prepareUserData() {
@@ -684,7 +684,7 @@
             prepareUserData();
             const inputCode = document.getElementById('roomInput').value.trim().toUpperCase();
             if (inputCode.length !== 3) {
-                setStatus("Ingresa un código exacto de 3 dígitos.", true);
+                setStatus("Ingresa un código de 3 dígitos.", true);
                 return;
             }
             initPeerConnection(inputCode, false);
@@ -698,17 +698,23 @@
             const hostBadge = document.getElementById('hostStatusBadge');
             const startBtn = document.getElementById('startMatchBtn');
             const clientNotice = document.getElementById('clientWaitingNotice');
+            const adminSelector = document.getElementById('adminModeSelector');
+            const clientViewer = document.getElementById('clientModeViewer');
 
             if (isHost) {
-                hostBadge.textContent = "ERES EL HOST";
-                hostBadge.className = "bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold";
+                hostBadge.textContent = "ADMIN / HOST";
+                hostBadge.className = "bg-cyan-500/20 border border-cyan-400 text-cyan-300 text-xs px-3.5 py-1.5 rounded-full font-bold";
                 startBtn.classList.remove('hidden');
                 clientNotice.classList.add('hidden');
+                adminSelector.classList.remove('hidden');
+                clientViewer.classList.add('hidden');
             } else {
-                hostBadge.textContent = "CONECTADO A HOST";
-                hostBadge.className = "bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3 py-1 rounded-full font-orbitron font-bold";
+                hostBadge.textContent = "JUGADOR";
+                hostBadge.className = "bg-purple-500/20 border border-purple-400 text-purple-300 text-xs px-3.5 py-1.5 rounded-full font-bold";
                 startBtn.classList.add('hidden');
                 clientNotice.classList.remove('hidden');
+                adminSelector.classList.add('hidden');
+                clientViewer.classList.remove('hidden');
             }
 
             updateLobbyPlayerList();
@@ -727,12 +733,12 @@
             document.getElementById('playerCountDisplay').textContent = `${allPlayers.length} ${allPlayers.length === 1 ? 'Jugador' : 'Jugadores'}`;
 
             listEl.innerHTML = allPlayers.map(p => `
-                <div class="flex items-center justify-between bg-black/60 p-2 rounded-xl border border-gray-800">
+                <div class="flex items-center justify-between bg-black/80 p-2.5 rounded-xl border border-gray-800 font-console">
                     <div class="flex items-center gap-2">
                         <span class="w-3 h-3 rounded-full shadow-sm" style="background-color: ${p.color}"></span>
-                        <span class="text-xs font-orbitron text-gray-200">${escapeHtml(p.name)} ${p.isMe ? '<i class="text-[10px] text-cyan-400">(Tú)</i>' : ''}</span>
+                        <span class="text-xs text-gray-200">${escapeHtml(p.name)} ${p.isMe ? '<i class="text-[10px] text-cyan-400">(Tú)</i>' : ''}</span>
                     </div>
-                    ${p.isHost ? '<span class="text-[9px] bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 px-2 py-0.5 rounded font-orbitron">HOST</span>' : ''}
+                    ${p.isHost ? '<span class="text-[9px] bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 px-2 py-0.5 rounded">ADMIN</span>' : ''}
                 </div>
             `).join('');
         }
@@ -755,26 +761,32 @@
             document.getElementById('waitingRoomModal').classList.add('hidden');
             document.getElementById('gameUI').classList.add('hidden');
             document.getElementById('loginModal').classList.remove('hidden');
+            document.body.classList.remove('shutter-open');
         });
 
-        // Mode Radio selection for Host
+        // Eventos Selección Modo de Juego (Solo Host)
         document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
                 if (!isHost) return;
                 currentGameMode = e.target.value;
                 broadcastData({ type: 'MODE_CHANGE', gameMode: currentGameMode });
+                updateModeDisplay(currentGameMode);
             });
         });
 
-        function setSelectedRadioMode(mode) {
-            document.querySelectorAll('input[name="gameMode"]').forEach(radio => {
-                radio.checked = (radio.value === mode);
-                radio.disabled = !isHost;
-            });
+        function updateModeDisplay(mode) {
+            const names = {
+                'playground': '1. PLAYGROUND VACÍO',
+                'race_classic': '2. CARRERA CLÁSICA',
+                'race_mortal': '3. CARRERA MORTAL',
+                'race_endless': '4. CARRERA MORTAL ENDLESS'
+            };
+            const text = names[mode] || mode.toUpperCase();
+            document.getElementById('clientSelectedModeText').textContent = text;
         }
 
         // ---------------------------------------------------------------------
-        // SHUTTER COUNTDOWN & MATCH START
+        // ANIMACIÓN DE COMPUERTAS (SHUTTERS) Y CONTEO
         // ---------------------------------------------------------------------
 
         document.getElementById('startMatchBtn').addEventListener('click', () => {
@@ -787,20 +799,20 @@
         function startMatchCountdownSequence(seed) {
             matchState = "countdown";
             winnersList = [];
+            localPlayer.isLateJoiner = false;
             
             document.getElementById('waitingRoomModal').classList.add('hidden');
             document.getElementById('matchResultsModal').classList.add('hidden');
             document.getElementById('gameUI').classList.remove('hidden');
 
             document.getElementById('modeBadge').textContent = `MODO: ${currentGameMode.toUpperCase().replace('_', ' ')}`;
-            document.getElementById('currentRoomDisplay').textContent = roomID;
+            document.getElementById('currentRoomDisplay').textContent = `SALA: ${roomID}`;
 
-            // Generate map based on mode and seed
             generateMapLayout(currentGameMode, seed);
             respawnPlayer(true);
 
-            // Shutter Closing Animation
-            document.body.classList.add('shutter-active');
+            // Asegurar compuertas negras CERRADAS al inicio del conteo
+            document.body.classList.remove('shutter-open');
             const overlay = document.getElementById('countdownOverlay');
             const countText = document.getElementById('countdownText');
             overlay.classList.remove('hidden');
@@ -817,7 +829,8 @@
                     countText.textContent = "¡YA!";
                     setTimeout(() => {
                         overlay.classList.add('hidden');
-                        document.body.classList.remove('shutter-active');
+                        // ABRIENDO COMPUERTAS HACIA ARRIBA Y ABAJO
+                        document.body.classList.add('shutter-open');
                         matchState = "playing";
                     }, 500);
                 }
@@ -825,19 +838,17 @@
         }
 
         // ---------------------------------------------------------------------
-        // PROCEDURAL MAP GENERATOR
+        // GENERACIÓN PROCEDURAL DE MAPAS
         // ---------------------------------------------------------------------
 
         function generateMapLayout(mode, seed) {
             mapPlatforms = [];
 
             if (mode === 'playground') {
-                // Flat empty ground
-                mapPlatforms.push({ x: -1000, y: canvas.height - FLOOR_HEIGHT, w: 10000, h: FLOOR_HEIGHT, type: 'ground' });
+                mapPlatforms.push({ x: -2000, y: canvas.height - FLOOR_HEIGHT, w: 20000, h: FLOOR_HEIGHT, type: 'ground' });
                 return;
             }
 
-            // Pseudo-random generator using seed
             let s = seed;
             function random() {
                 let x = Math.sin(s++) * 10000;
@@ -845,55 +856,53 @@
             }
 
             let currentX = 0;
-            const startPlatformWidth = 600;
+            const startWidth = 600;
+            mapPlatforms.push({ x: -200, y: canvas.height - FLOOR_HEIGHT, w: startWidth, h: FLOOR_HEIGHT, type: 'ground' });
+            currentX += startWidth - 200;
 
-            // Spawn platform
-            mapPlatforms.push({ x: -200, y: canvas.height - FLOOR_HEIGHT, w: startPlatformWidth, h: FLOOR_HEIGHT, type: 'ground' });
-            currentX += startPlatformWidth - 200;
-
-            const mapLength = (mode === 'race_endless') ? 50 : 25; // number of chunks
+            const mapLength = (mode === 'race_endless') ? 80 : 30;
 
             for (let i = 0; i < mapLength; i++) {
-                const gap = 80 + Math.floor(random() * 140);
-                const platW = 200 + Math.floor(random() * 350);
-                const platY = canvas.height - FLOOR_HEIGHT - Math.floor(random() * 120);
+                const gap = 90 + Math.floor(random() * 140);
+                const platW = 220 + Math.floor(random() * 300);
+                const platY = canvas.height - FLOOR_HEIGHT - Math.floor(random() * 130);
 
                 currentX += gap;
-                mapPlatforms.push({ x: currentX, y: platY, w: platW, h: 30, type: 'platform' });
+                mapPlatforms.push({ x: currentX, y: platY, w: platW, h: 28, type: 'platform' });
 
-                // Add hazards/spikes
-                if (random() > 0.4 && platW > 250) {
-                    mapPlatforms.push({ x: currentX + 80, y: platY - 15, w: 40, h: 15, type: 'hazard' });
+                if (random() > 0.45 && platW > 240) {
+                    mapPlatforms.push({ x: currentX + 80, y: platY - 14, w: 45, h: 14, type: 'hazard' });
                 }
 
-                // Add checkpoint (only in Classic mode)
-                if (mode === 'race_classic' && i % 6 === 5) {
-                    mapPlatforms.push({ x: currentX + platW / 2, y: platY - 60, w: 20, h: 60, type: 'checkpoint' });
+                if (mode === 'race_classic' && i % 5 === 4) {
+                    mapPlatforms.push({ x: currentX + platW / 2, y: platY - 60, w: 18, h: 60, type: 'checkpoint' });
                 }
 
                 currentX += platW;
             }
 
-            // Finish Portal (Non-endless)
             if (mode !== 'race_endless') {
-                mapPlatforms.push({ x: currentX + 100, y: canvas.height - FLOOR_HEIGHT - 200, w: 80, h: 200, type: 'finish' });
-                mapPlatforms.push({ x: currentX, y: canvas.height - FLOOR_HEIGHT, w: 400, h: FLOOR_HEIGHT, type: 'ground' });
+                mapPlatforms.push({ x: currentX + 120, y: canvas.height - FLOOR_HEIGHT - 220, w: 90, h: 220, type: 'finish' });
+                mapPlatforms.push({ x: currentX, y: canvas.height - FLOOR_HEIGHT, w: 500, h: FLOOR_HEIGHT, type: 'ground' });
             }
         }
 
         // ---------------------------------------------------------------------
-        // ESC PAUSE MENU (SPRING PHYSICS ANIMATION)
+        // MENÚ DE PAUSA & TECLA CHAT ('T')
         // ---------------------------------------------------------------------
 
         const escapeMenu = document.getElementById('escapeMenu');
         const pauseModalBox = document.getElementById('pauseModalBox');
+        const chatForm = document.getElementById('chatForm');
+        const chatInput = document.getElementById('chatInput');
+        const chatMessages = document.getElementById('chat-messages');
 
         function toggleEscapeMenu(show) {
             const targetState = (show !== undefined) ? show : !pauseSpring.isOpen;
             pauseSpring.isOpen = targetState;
-
             if (pauseSpring.isOpen) {
                 escapeMenu.classList.remove('hidden');
+                closeChatInput();
             }
         }
 
@@ -903,7 +912,7 @@
             pauseSpring.velocity = (pauseSpring.velocity + force) * pauseSpring.damping;
             pauseSpring.scale += pauseSpring.velocity;
 
-            pauseModalBox.style.transform = `scale(${Math.max(0, pauseSpring.scale)}) squish`;
+            pauseModalBox.style.transform = `scale(${Math.max(0, pauseSpring.scale)})`;
 
             if (!pauseSpring.isOpen && pauseSpring.scale < 0.02) {
                 escapeMenu.classList.add('hidden');
@@ -920,7 +929,38 @@
             toggleEscapeMenu(false);
             document.getElementById('gameUI').classList.add('hidden');
             document.getElementById('loginModal').classList.remove('hidden');
+            document.body.classList.remove('shutter-open');
         });
+
+        function openChatInput() {
+            chatForm.classList.remove('hidden');
+            chatInput.focus();
+        }
+
+        function closeChatInput() {
+            chatForm.classList.add('hidden');
+            chatInput.value = '';
+            chatInput.blur();
+        }
+
+        chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const msg = chatInput.value.trim();
+            if (msg) {
+                localPlayer.chatBubble = { text: msg, expires: Date.now() + 4500 };
+                addChatMessage(localPlayer.name, msg, localPlayer.color);
+                broadcastData({ type: 'CHAT', name: localPlayer.name, message: msg, color: localPlayer.color });
+            }
+            closeChatInput();
+        });
+
+        function addChatMessage(author, message, color) {
+            const div = document.createElement('div');
+            div.className = "break-words leading-tight font-console";
+            div.innerHTML = `<span class="font-bold" style="color: ${color}">${author}:</span> <span class="text-cyan-100">${escapeHtml(message)}</span>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
 
         function respawnPlayer(fullReset = false) {
             if (fullReset || currentGameMode === 'playground') {
@@ -945,22 +985,31 @@
         }
 
         // ---------------------------------------------------------------------
-        // CONTROLS & SPECTATOR SYSTEM
+        // CONTROLES TECLADO (TECLA T PARA CHAT)
         // ---------------------------------------------------------------------
 
         window.addEventListener('keydown', (e) => {
-            if (e.code === 'Escape') {
-                toggleEscapeMenu();
+            // Abrir Chat con 'T' si no se está escribiendo
+            if ((e.code === 'KeyT' || e.key === 't' || e.key === 'T') && document.activeElement !== chatInput && !pauseSpring.isOpen) {
+                e.preventDefault();
+                openChatInput();
                 return;
             }
 
-            if (document.activeElement === document.getElementById('chatInput') || 
-                document.activeElement === usernameInput || pauseSpring.isOpen) {
+            if (e.code === 'Escape') {
+                if (document.activeElement === chatInput) {
+                    closeChatInput();
+                } else {
+                    toggleEscapeMenu();
+                }
+                return;
+            }
+
+            if (document.activeElement === chatInput || document.activeElement === usernameInput || pauseSpring.isOpen) {
                 return;
             }
 
             if (localPlayer.isDead) {
-                // Cycle spectator target
                 if (e.code === 'ArrowRight' || e.code === 'KeyD') spectateIndex++;
                 if (e.code === 'ArrowLeft' || e.code === 'KeyA') spectateIndex--;
                 return;
@@ -990,7 +1039,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // PHYSICS ENGINE & SPEED NITRO MECHANIC
+        // MOTOR DE FÍSICAS DE RESORTE (SPRING MOTION)
         // ---------------------------------------------------------------------
 
         function updatePhysics() {
@@ -998,25 +1047,23 @@
 
             if (pauseSpring.isOpen || matchState !== "playing" || localPlayer.isDead) return;
 
-            // Straight speed nitro mechanic
             if (keys.right && !keys.left) {
                 localPlayer.straightDriveTimer += 0.016;
-                localPlayer.nitroMultiplier = Math.min(1.8, 1.0 + localPlayer.straightDriveTimer * 0.15);
+                localPlayer.nitroMultiplier = Math.min(1.85, 1.0 + localPlayer.straightDriveTimer * 0.16);
                 localPlayer.vx += BASE_ACCEL * localPlayer.nitroMultiplier;
             } else if (keys.left && !keys.right) {
                 localPlayer.straightDriveTimer += 0.016;
-                localPlayer.nitroMultiplier = Math.min(1.8, 1.0 + localPlayer.straightDriveTimer * 0.15);
+                localPlayer.nitroMultiplier = Math.min(1.85, 1.0 + localPlayer.straightDriveTimer * 0.16);
                 localPlayer.vx -= BASE_ACCEL * localPlayer.nitroMultiplier;
             } else {
                 localPlayer.straightDriveTimer = 0;
                 localPlayer.nitroMultiplier = 1.0;
             }
 
-            // UI Speedometer Update
             const nitroContainer = document.getElementById('nitroBarContainer');
             if (currentGameMode !== 'playground') {
                 nitroContainer.classList.remove('hidden');
-                const fillPercent = ((localPlayer.nitroMultiplier - 1.0) / 0.8) * 100;
+                const fillPercent = ((localPlayer.nitroMultiplier - 1.0) / 0.85) * 100;
                 document.getElementById('nitroBarFill').style.width = `${fillPercent}%`;
             } else {
                 nitroContainer.classList.add('hidden');
@@ -1028,7 +1075,6 @@
             localPlayer.x += localPlayer.vx;
             localPlayer.y += localPlayer.vy;
 
-            // Collision Detection with Platforms
             localPlayer.isGrounded = false;
             const playerBox = { x: localPlayer.x, y: localPlayer.y, w: PLAYER_SIZE, h: PLAYER_SIZE };
 
@@ -1046,12 +1092,11 @@
                         handlePlayerFinish();
                     }
                     if (plat.type === 'ground' || plat.type === 'platform') {
-                        // Landing logic
-                        if (localPlayer.vy > 0 && (localPlayer.y + PLAYER_SIZE - localPlayer.vy) <= plat.y + 10) {
+                        if (localPlayer.vy > 0 && (localPlayer.y + PLAYER_SIZE - localPlayer.vy) <= plat.y + 12) {
                             if (localPlayer.vy > 2) {
-                                const impactForce = Math.min(localPlayer.vy * 0.03, 0.45);
-                                localPlayer.scaleX = 1 + impactForce * 1.2;
-                                localPlayer.scaleY = 1 - impactForce * 0.8;
+                                const impact = Math.min(localPlayer.vy * 0.035, 0.48);
+                                localPlayer.scaleX = 1 + impact * 1.25;
+                                localPlayer.scaleY = 1 - impact * 0.85;
                             }
                             localPlayer.y = plat.y - PLAYER_SIZE;
                             localPlayer.vy = 0;
@@ -1061,21 +1106,17 @@
                 }
             }
 
-            // Fall into void death
-            if (localPlayer.y > canvas.height + 300) {
+            if (localPlayer.y > canvas.height + 350) {
                 handlePlayerDeath();
             }
 
-            // Spring physics restoration
             localPlayer.scaleX += (1 - localPlayer.scaleX) * localPlayer.springStiffness;
             localPlayer.scaleY += (1 - localPlayer.scaleY) * localPlayer.springStiffness;
 
-            // Trail effect
             localPlayer.trail.push({ x: localPlayer.x, y: localPlayer.y, alpha: 0.6 });
             if (localPlayer.trail.length > 8) localPlayer.trail.shift();
             localPlayer.trail.forEach(t => t.alpha -= 0.07);
 
-            // Interpolate remote players
             for (let id in remotePlayers) {
                 const rp = remotePlayers[id];
                 rp.x += (rp.targetX - rp.x) * 0.3;
@@ -1150,13 +1191,13 @@
             resultsModal.classList.remove('hidden');
 
             podiumList.innerHTML = winnersList.map((w, index) => `
-                <div class="flex items-center justify-between bg-black/70 p-3 rounded-2xl border ${index === 0 ? 'border-yellow-400 neon-border-gold' : 'border-gray-700'}">
+                <div class="flex items-center justify-between bg-black/80 p-3 rounded-2xl border ${index === 0 ? 'border-yellow-400 neon-border-gold' : 'border-gray-800'} font-console">
                     <div class="flex items-center gap-3">
-                        <span class="font-orbitron font-black text-lg ${index === 0 ? 'text-yellow-400' : 'text-gray-400'}">#${index + 1}</span>
+                        <span class="font-black text-lg ${index === 0 ? 'text-yellow-400' : 'text-gray-400'}">#${index + 1}</span>
                         <span class="w-4 h-4 rounded-full" style="background-color: ${w.color}"></span>
-                        <span class="font-orbitron font-bold text-sm text-white">${escapeHtml(w.name)}</span>
+                        <span class="font-bold text-sm text-white">${escapeHtml(w.name)}</span>
                     </div>
-                    <span class="text-xs text-yellow-300 font-mono font-bold">${index === 0 ? '¡VICTORIA!' : 'FINALISTA'}</span>
+                    <span class="text-xs text-yellow-300 font-bold">${index === 0 ? 'VICTORIA' : 'TOP'}</span>
                 </div>
             `).join('');
 
@@ -1183,11 +1224,10 @@
         });
 
         // ---------------------------------------------------------------------
-        // RENDER SYSTEM (CAMERA & DRAWING)
+        // RENDERIZADO (CANVAS 2D CYBERPUNK)
         // ---------------------------------------------------------------------
 
         function drawMap() {
-            // Camera follow
             let targetCamX = localPlayer.x - canvas.width / 3;
             
             if (localPlayer.isDead) {
@@ -1205,14 +1245,13 @@
             ctx.save();
             ctx.translate(-cameraX, 0);
 
-            // Draw Platforms & Hazards
             for (let plat of mapPlatforms) {
                 if (plat.type === 'ground' || plat.type === 'platform') {
                     ctx.save();
                     ctx.shadowColor = "#00f3ff";
                     ctx.shadowBlur = 12;
                     ctx.strokeStyle = "#00f3ff";
-                    ctx.fillStyle = "rgba(0, 243, 255, 0.15)";
+                    ctx.fillStyle = "rgba(0, 243, 255, 0.12)";
                     ctx.lineWidth = 2;
 
                     ctx.beginPath();
@@ -1239,7 +1278,7 @@
                     ctx.save();
                     ctx.shadowColor = "#b026ff";
                     ctx.shadowBlur = 25;
-                    ctx.fillStyle = "rgba(176, 38, 255, 0.25)";
+                    ctx.fillStyle = "rgba(176, 38, 255, 0.2)";
                     ctx.strokeStyle = "#b026ff";
                     ctx.lineWidth = 4;
                     ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
@@ -1248,14 +1287,12 @@
                 }
             }
 
-            // Draw Remote Players
             for (let id in remotePlayers) {
                 if (!remotePlayers[id].isDead) {
                     drawCubePlayer(remotePlayers[id], false);
                 }
             }
 
-            // Draw Local Player
             if (!localPlayer.isDead) {
                 drawCubePlayer(localPlayer, true);
             }
@@ -1296,9 +1333,9 @@
 
             ctx.restore();
 
-            // Nameplate
+            // Etiqueta de Nombre
             ctx.save();
-            ctx.font = "bold 12px 'Orbitron', sans-serif";
+            ctx.font = "bold 12px 'Outfit', sans-serif";
             ctx.textAlign = "center";
             ctx.fillStyle = "#ffffff";
             ctx.shadowColor = p.color;
@@ -1306,7 +1343,7 @@
             ctx.fillText(p.name, p.x + PLAYER_SIZE / 2, p.y - 12);
             ctx.restore();
 
-            // Floating Chat Bubble
+            // Burbuja Flotante de Chat
             if (p.chatBubble && Date.now() < p.chatBubble.expires) {
                 drawChatBubble(p.x + PLAYER_SIZE / 2, p.y - 32, p.chatBubble.text, p.color);
             }
@@ -1314,7 +1351,7 @@
 
         function drawChatBubble(x, y, text, color) {
             ctx.save();
-            ctx.font = "12px 'Rajdhani', sans-serif";
+            ctx.font = "12px 'Fira Code', monospace";
             const textWidth = ctx.measureText(text).width;
             const padding = 8;
             const bw = textWidth + padding * 2;
@@ -1322,7 +1359,7 @@
             const bx = x - bw / 2;
             const by = y - bh;
 
-            ctx.fillStyle = "rgba(3, 5, 12, 0.92)";
+            ctx.fillStyle = "rgba(5, 5, 8, 0.95)";
             ctx.strokeStyle = color;
             ctx.lineWidth = 1.5;
             ctx.shadowColor = color;
@@ -1341,51 +1378,16 @@
             ctx.restore();
         }
 
-        // ---------------------------------------------------------------------
-        // CHAT SYSTEM
-        // ---------------------------------------------------------------------
-
-        const chatForm = document.getElementById('chatForm');
-        const chatInput = document.getElementById('chatInput');
-        const chatMessages = document.getElementById('chat-messages');
-
-        chatForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const msg = chatInput.value.trim();
-            if (!msg) return;
-
-            localPlayer.chatBubble = { text: msg, expires: Date.now() + 4500 };
-            addChatMessage(localPlayer.name, msg, localPlayer.color);
-
-            broadcastData({
-                type: 'CHAT',
-                name: localPlayer.name,
-                message: msg,
-                color: localPlayer.color
-            });
-
-            chatInput.value = '';
-            chatInput.blur();
-        });
-
-        function addChatMessage(author, message, color) {
-            const div = document.createElement('div');
-            div.className = "break-words leading-tight";
-            div.innerHTML = `<span class="font-bold" style="color: ${color}">${author}:</span> <span class="text-gray-200">${escapeHtml(message)}</span>`;
-            chatMessages.appendChild(div);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
-
         function escapeHtml(text) {
             return text.replace(/[&<"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '"': '&quot;', "'": '&#039;' }[m]));
         }
 
         // ---------------------------------------------------------------------
-        // MAIN GAME LOOP
+        // BUCLE PRINCIPAL
         // ---------------------------------------------------------------------
 
         function gameLoop() {
-            ctx.fillStyle = "#030305";
+            ctx.fillStyle = "#050508";
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             updatePhysics();
